@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatormatchr</title>
+<meta name="description" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F8FA; --surface:#FFFFFF; --ink:#19172B; --muted:#5E6175; --rule:#E3E5EC; --soft:#EEF0F5;
+  --marigold:#F5B700; --marigold-deep:#C99200; --marigold-tint:#FFF4CC; --ok:#1E8E5A;
+  --ai-bg:#FFD6EC; --ai-ink:#9C1260; --ai-line:#F59BC9;
+  --display:'Bricolage Grotesque', system-ui, sans-serif; --body:'Instrument Sans', system-ui, sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 var(--body)}
+a{color:inherit}
+img{display:block}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* AI placeholders */
+.ai{background:var(--ai-bg);color:var(--ai-ink);box-shadow:0 0 0 2px var(--ai-bg);border-radius:3px}
+.ai-block{background:var(--ai-bg);color:var(--ai-ink);border-left:3px solid var(--ai-line);padding:10px 14px;border-radius:6px}
+.ai-tag{display:inline-block;font:600 11px/1 var(--body);letter-spacing:.02em;background:var(--ai-ink);color:#fff;border-radius:4px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+body.clean .ai,body.clean .ai-block{background:none;color:inherit;box-shadow:none;border-left:0;padding-left:0;padding-right:0}
+body.clean .ai-block{padding:0}
+body.clean .ai-tag{display:none}
+body.clean .chip.ai{border:1px solid var(--rule)}
+
+/* QA bar */
+.qa{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:8px 24px;background:var(--ink);color:#fff;font-size:13.5px}
+.qa a{color:#fff}
+.qa .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.qa input{accent-color:var(--ai-line);width:16px;height:16px}
+.qa select{background:#ffffff14;color:#fff;border:1px solid #ffffff40;border-radius:8px;padding:4px 8px;font-size:13.5px;cursor:pointer}
+.qa select option{color:var(--ink);background:#fff}
+.qa details{position:relative}
+.qa summary{cursor:pointer}
+.qa ul{position:absolute;right:0;top:26px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:10px 14px 10px 28px;margin:0;min-width:320px;box-shadow:0 8px 24px rgba(25,23,43,.15)}
+.qa .pill{background:#ffffff1f;border-radius:999px;padding:2px 9px}
+.qa .pill.warn{background:#F5B70033;color:#FFD866}
+.qa .qbtn{border:1px solid var(--marigold);background:var(--marigold);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 13px/1 var(--body);cursor:pointer}
+.qa .qbtn:hover{background:#ffcb2e}
+.qa .grp{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+
+/* header */
+.site{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 32px;background:var(--surface);border-bottom:1px solid var(--rule)}
+.logo{font:800 22px/1 var(--display);letter-spacing:-.02em;text-decoration:none}
+.logo span{background:var(--marigold);padding:0 4px;border-radius:4px}
+.site nav{display:flex;gap:24px;align-items:center;font-weight:500}
+.site nav a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:7px;font:600 15px/1 var(--body);border-radius:999px;padding:11px 18px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--marigold);border-color:var(--marigold-deep)}
+.btn.small{padding:8px 13px;font-size:14px}
+.btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn svg{width:15px;height:15px;flex:none}
+
+/* hero */
+.hero{max-width:1200px;margin:0 auto;padding:36px 32px 8px}
+.crumbs{font-size:14px;color:var(--muted);margin-bottom:14px}
+.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}
+h1{font:800 clamp(30px,4.2vw,48px)/1.06 var(--display);letter-spacing:-.03em;margin:0;max-width:24ch}
+.byline{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:14.5px;margin:16px 0 0}
+.intro{max-width:68ch;font-size:18.5px;line-height:1.55;margin:22px 0 0}
+.criteria{margin:22px 0 0;max-width:68ch;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface)}
+.criteria summary{cursor:pointer;padding:12px 16px;font-weight:600}
+.criteria ul{margin:0;padding:0 16px 14px 36px;color:var(--muted)}
+.hacts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+
+/* at a glance */
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:start}
+.glance{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:20px 22px;margin-top:46px}
+.glance h2{font:700 18px/1.2 var(--display);margin:0 0 14px}
+.faces{display:flex;align-items:center;margin-bottom:16px}
+.faces > *{width:40px;height:40px;border-radius:50%;border:2px solid var(--surface);margin-left:-10px;object-fit:cover;background:var(--marigold-tint);display:grid;place-items:center;font:700 13px/1 var(--display);color:var(--ink)}
+.faces > *:first-child{margin-left:0}
+.faces .plus{background:var(--soft);font:600 12.5px/1 var(--body)}
+.gstats{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:0}
+.gstats dt{font-size:12.5px;color:var(--muted)}
+.gstats dd{margin:2px 0 0;font:800 24px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.gmix{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--soft);font-size:14px;color:var(--muted)}
+.gmix b{color:var(--ink);font-weight:600}
+.glance .btn{width:100%;justify-content:center;margin-top:16px}
+
+/* layout */
+.wrap{max-width:1200px;margin:0 auto;padding:28px 32px 64px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:start}
+.box{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px}
+.box h2{font:700 17px/1.2 var(--display);margin:0 0 10px}
+.toc{list-style:none;margin:0;padding:0;overflow:auto;font-size:14.5px}
+.toc li{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--soft)}
+.toc li:last-child{border-bottom:0}
+.toc b{font:800 14px/1.6 var(--display);min-width:22px;color:var(--marigold-deep)}
+.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc .fs{color:#9A7300}
+.sl-empty{color:var(--muted);font-size:14.5px;margin:0}
+.sl-list{list-style:none;margin:0 0 12px;padding:0;font-size:14.5px}
+.sl-list li{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.sl-list button{border:0;background:none;color:var(--muted);cursor:pointer;text-decoration:underline}
+.sl-actions{display:flex;flex-direction:column;gap:8px}
+.side{position:static;align-self:stretch;display:flex;flex-direction:column;gap:20px}
+.side .cta p{font-size:14.5px;color:var(--muted);margin:0 0 10px}
+.stick{position:sticky;top:56px;display:flex;flex-direction:column;gap:20px;max-height:calc(100vh - 72px)}
+.stick .tocbox{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.stick .toc{flex:1 1 auto;min-height:120px}
+.stick #slbox{flex:none;max-height:45%;overflow:auto}
+
+/* list controls (above the creators) */
+h2.sec{font:800 30px/1.1 var(--display);letter-spacing:-.02em;margin:0 0 14px}
+.listbar{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}
+.lbtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lbbot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font-size:14.5px;color:var(--muted)}
+.lbbot .lbr{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px 14px}
+.lbbot button.link{border:0;background:none;padding:0;font:600 14.5px var(--body);color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vsel{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.vsel select{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:5px 10px;color:var(--ink);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:7px 13px;cursor:pointer;font-size:14px}
+.fchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.search{width:240px;font:inherit;font-size:15px;padding:7px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface)}
+.nomatch{background:var(--surface);border:1px dashed var(--rule);border-radius:14px;padding:24px;text-align:center;color:var(--muted)}
+
+/* compare table */
+.tablewrap{background:var(--surface);border:1px solid var(--rule);border-radius:var(--r);max-height:560px;overflow:auto;overscroll-behavior:contain}
+table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:680px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;color:var(--muted);white-space:nowrap;background:var(--surface)}
+th button{border:0;background:none;padding:0;font-weight:600;color:var(--muted);cursor:pointer}
+th button::after{content:" ↕";opacity:.4}
+th button[data-dir="asc"]::after{content:" ↑";opacity:1}
+th button[data-dir="desc"]::after{content:" ↓";opacity:1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td .who{display:block;text-decoration:none;font-weight:600;white-space:nowrap;line-height:1.3}
+td .who small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+td .who:hover{text-decoration:underline}
+.rk{font:800 16px/1 var(--display);color:var(--marigold-deep)}
+.tablewrap thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 var(--rule)}
+.tablewrap.scrolls{box-shadow:inset 0 -14px 12px -12px rgba(25,23,43,.18)}
+.tnote{font-size:13px;color:var(--muted);margin:8px 2px 0}
+
+/* shared node parts */
+.nodes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+.node{background:var(--surface);border:1px solid var(--rule);border-radius:14px;overflow:hidden;scroll-margin-top:72px}
+.rnum{width:40px;height:40px;border-radius:10px;background:var(--marigold);display:grid;place-items:center;font:800 20px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums;flex:none}
+.avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--marigold-tint);flex:none;display:grid;place-items:center;font:700 26px/1 var(--display);color:var(--ink);border:1px solid var(--rule)}
+.ename{min-width:0}
+.ename h3{font:700 24px/1.15 var(--display);letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+.handle{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:5px;font-size:14.5px;color:var(--muted)}
+.handle > a{text-decoration:none}.handle > a:hover{text-decoration:underline}
+.chip{display:inline-block;font-size:12.5px;line-height:1;padding:5px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}
+.chip.tier{background:var(--marigold-tint);font-weight:600}
+.chip.warn{background:#FDECEA;color:#9B2C22;font-weight:600}
+.eact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;align-self:flex-start}
+.iglink{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:600 15px/1.2 var(--body);text-decoration:none!important}
+.iglink svg{width:24px;height:24px;flex:none;padding:4px;border-radius:50%;color:#fff;background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285AEB 90%)}
+.iglink .arr{color:var(--muted);font-weight:500}
+.iglink:hover{border-color:var(--ink)}
+.slpill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:6px 12px;font:600 13.5px/1 var(--body);color:var(--ink);cursor:pointer;white-space:nowrap}
+.slpill .st{font-size:15px;line-height:1;color:var(--marigold-deep)}
+.slpill:hover{border-color:var(--ink)}
+.slpill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.slpill[aria-pressed="true"] .st{color:var(--marigold)}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--rule);border-radius:10px;background:#FBFBFD}
+.strip > div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px 10px;border-left:1px solid var(--rule);min-width:0}
+.strip > div:first-child{border-left:0}
+.strip dt{font-size:12px;line-height:1.3;color:var(--muted)}
+.strip dd{margin:2px 0 0;font:700 18px/1.2 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.none{color:var(--muted)}
+.verified{color:var(--ok);font-weight:600}
+.cline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.cline strong{font:800 17px/1 var(--display)}
+.bnames{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0}
+.blink{border:0;background:none;padding:0;font:600 14.5px/1.4 var(--body);color:var(--ink);cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.blink:hover{text-decoration-color:var(--ink)}
+.blink.bmore{margin-left:6px;text-decoration:none;background:var(--soft);border-radius:999px;padding:2px 8px;font-size:13px}
+.blink.bmore:hover{background:var(--ink);color:#fff}
+.bnames .sep{color:var(--muted)}
+.vbtn{border:1px solid var(--ink);background:var(--surface);border-radius:999px;padding:5px 11px;font:600 13px/1 var(--body);cursor:pointer}
+.vbtn:hover{background:var(--soft)}
+.email{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.email a{font-weight:600}
+.copy{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 9px;font:600 12.5px/1 var(--body);cursor:pointer}
+.copy:hover{border-color:var(--ink)}
+.reels{display:flex;flex-wrap:wrap;gap:8px}
+.reelc{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--rule);background:var(--paper);border-radius:10px;padding:7px 11px;font:500 13.5px/1.2 var(--body);cursor:pointer;color:var(--ink)}
+.reelc:hover{border-color:var(--ink)}
+.reelc b{font:700 15px/1 var(--display)}
+.reelc small{color:var(--muted);margin-left:4px}
+.reelc .play{font-size:10px;color:var(--marigold-deep)}
+.info{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--muted);background:none;color:var(--muted);font:700 10px/1 var(--body);font-style:italic;cursor:pointer;padding:0;vertical-align:1px;margin-left:2px}
+.info:hover,.info[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#tip{position:absolute;z-index:60;pointer-events:none;max-width:290px;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 8px 24px rgba(25,23,43,.25)}
+
+/* paid featured rows */
+.node.feat{border-width:2px}
+.f-gold{border-color:#D4A017}.f-silver{border-color:#A9B2BE}.f-bronze{border-color:#C58552}
+.fbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:7px 20px;font-size:13.5px;font-weight:600}
+.f-gold .fbar{background:#FCEFC4;color:#5C4500}
+.f-silver .fbar{background:#E8ECF1;color:#38414D}
+.f-bronze .fbar{background:#F7E2D1;color:#5E3415}
+.fbadge{color:#fff;border-radius:4px;padding:3px 7px;font-size:12px}
+.f-gold .fbadge{background:#9A7300}.f-silver .fbadge{background:#5F6B7A}.f-bronze .fbadge{background:#8A4A1C}
+.fpaid{margin-left:auto;font-weight:500}
+.fpaid a{color:inherit}
+.rnum.star{background:transparent;border:2px solid currentColor;font-size:18px}
+.f-gold .rnum.star{color:#9A7300}.f-silver .rnum.star{color:#5F6B7A}.f-bronze .rnum.star{color:#8A4A1C}
+
+/* view: compact cards (default) */
+.cnode .chead{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding:14px 18px 0}
+.cnode .cid{display:flex;align-items:center;gap:12px;min-width:0}
+.cnode .rnum{width:32px;height:32px;font-size:16px;border-radius:8px}
+.cnode .rnum.star{font-size:15px}
+.cnode .avatar{width:52px;height:52px;font-size:18px}
+.cnode .ename h3{font-size:20px}
+.cnode .handle{margin-top:4px;font-size:13.5px;gap:5px 8px}
+.cnode .handle .chip{font-size:12px;padding:4px 8px}
+.cnode .strip{margin:12px 18px 0}
+.cnode .strip > div{padding:7px 8px;gap:2px}
+.nw{white-space:nowrap}
+.cnode .strip dt{font-size:11.5px;line-height:1.25}
+.cnode .strip dd{font-size:16px}
+.ckv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;margin:8px 18px 0;padding-bottom:10px;font-size:14px}
+.ckv > div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--soft);align-items:baseline;min-width:0}
+.ckv > div.full{grid-column:1/-1}
+.ckv > div.r0{border-top:0}
+.ckv dt{color:var(--muted);font-weight:600;font-size:13px;line-height:1.35}
+.ckv dd{margin:0;min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.ckv .chip{margin:0 5px 3px 0}
+.ckv .reels{gap:6px}
+.ckv .reelc{padding:4px 9px;font-size:13px;align-items:center}
+.ckv .reelc b{font-size:14px}
+.ckv .cline{gap:4px 10px}
+.ckv .cline strong{font-size:15px}
+.ckv .blink{font-size:14px}
+.ckv a{text-decoration-color:var(--rule);text-underline-offset:3px}
+
+/* view: horizontal rows + collapsible rows */
+.nrow{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr);gap:22px;padding:22px 24px}
+.nleft{display:flex;flex-direction:column;align-items:center;gap:12px}
+.nrow .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nrow .strip > div:nth-child(5){border-left:0}
+.nrow .strip > div:nth-child(-n+4){border-bottom:1px solid var(--rule)}
+.ntop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 16px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);margin:14px 0 0;font-size:14.5px}
+.kv dt,.kv dd{margin:0;padding:9px 0;border-top:1px solid var(--soft)}
+.kv dt{color:var(--muted);font-weight:600;padding-right:12px}
+.kv dd{min-width:0;overflow-wrap:anywhere}
+.kv .chip{margin:0 6px 4px 0}
+.kv a{text-decoration-color:var(--rule);text-underline-offset:3px}
+.rest{position:relative;max-height:58px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 0%, transparent 100%);mask-image:linear-gradient(#000 0%, transparent 100%)}
+.node.open .rest{max-height:none;-webkit-mask-image:none;mask-image:none}
+.kv.kv2{margin-top:0}
+.expand{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;width:100%;margin-top:4px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;font:600 14.5px/1.3 var(--body)}
+.expand:hover{border-color:var(--ink)}
+.expand .exs{font-weight:500;color:var(--muted);font-size:13.5px}
+.expand svg{flex:none}
+.node.open .expand{margin-top:14px}
+.node.open .expand .exs{display:none}
+.node.open .expand svg{transform:rotate(180deg)}
+
+/* get featured */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.plan{border:2px solid var(--rule);border-radius:14px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.plan.p-gold{border-color:#D4A017}.plan.p-silver{border-color:#A9B2BE}.plan.p-bronze{border-color:#C58552}
+.plan h3{font:700 20px/1.1 var(--display);margin:0}
+.plan .where{font-size:14px;color:var(--muted);margin:0}
+.plan .price{font:800 22px/1 var(--display)}
+.plan ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.plan .btn{margin-top:auto;justify-content:center}
+
+/* posts pop-up (collabs + top Reels) */
+dialog.cdlg{width:min(1160px,95vw);max-height:92vh;border:0;border-radius:16px;padding:0;color:var(--ink);background:var(--surface);box-shadow:0 24px 60px rgba(25,23,43,.3)}
+dialog.cdlg::backdrop{background:rgba(25,23,43,.55)}
+.dhead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;background:var(--surface);border-bottom:1px solid var(--rule);z-index:1}
+.dhead h2{font:700 20px/1.2 var(--display);margin:0}
+.dhead p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.dbody{padding:18px 22px 22px;background:var(--paper)}
+.bsec{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.bsec h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 16px/1.2 var(--display);margin:0 0 10px}
+.bsec h3 span{font:500 13px/1 var(--body);color:var(--muted)}
+.bchips{display:flex;flex-wrap:wrap;gap:8px}
+.bchip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font:600 14px/1.1 var(--body);cursor:pointer}
+.bchip small{font:600 12px/1 var(--body);color:var(--muted);background:var(--surface);border-radius:999px;padding:3px 6px}
+.bchip:hover{border-color:var(--ink)}
+.bchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bchip[aria-pressed="true"] small{background:#ffffff26;color:#fff}
+.bchip.unnamed{font-weight:500;color:var(--muted)}
+.bnote{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+.embeds{display:grid;grid-template-columns:repeat(auto-fill,340px);justify-content:center;gap:18px;align-items:start}
+.post{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:10px}
+.post .instagram-media{margin:0!important;min-width:0!important;width:100%!important;max-width:100%!important}
+.post iframe{max-width:100%!important}
+.post .ph{height:240px;border:1px dashed var(--rule);border-radius:8px;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:14px;padding:16px;background:var(--paper)}
+.pmeta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);margin:10px 2px 2px}
+.pmeta b{color:var(--ink);font-weight:600}
+.pmeta a{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.pmeta a:hover{text-decoration:underline}
+.loadmore{display:block;margin:20px auto 0}
+
+/* lower sections */
+.lower{margin-top:56px;border-top:1px solid var(--rule);padding-top:40px}
+.lower + .lower{margin-top:40px}
+.gl{background:var(--ink);color:#fff;border-radius:16px;padding:30px}
+.gl h2{color:#fff}
+.gllead{color:#d6d6e2;margin:0;max-width:62ch}
+.glways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 0}
+.glway{background:#ffffff0f;border:1px solid #ffffff26;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.glway h3{font:700 19px/1.2 var(--display);margin:0;color:#fff}
+.glway h3 small{font:500 13.5px var(--body);color:#c9c9da;margin-left:6px}
+.glway p{margin:0;color:#d6d6e2;font-size:15px}
+.glway .btn{align-self:flex-start;margin-top:auto}
+.glway .btn:not(.primary){background:transparent;color:#fff;border-color:#ffffff66}
+.gl .plans{margin-top:16px}
+.gl .plan{border-width:2px;color:var(--ink)}
+.glfoot{margin:14px 0 0;color:#c9c9da;font-size:14px}
+.glfoot a{color:#fff}
+.freepill{display:inline-block;background:var(--marigold);color:var(--ink);font:700 12.5px/1 var(--body);border-radius:999px;padding:6px 11px;margin:0 0 12px}
+.cl h2.sec{font-size:24px}
+.cl > p{color:var(--muted);max-width:66ch;margin:0}
+.gets{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:14.5px;color:var(--muted)}
+.gets li{display:flex;gap:9px;align-items:flex-start}
+.gets svg{flex:none;width:16px;height:16px;margin-top:4px;color:var(--ok)}
+.mform{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:18px}
+.mform label{font-size:14px;color:var(--muted)}
+.mform label small{color:#8A8DA0}
+.mform input,.mform textarea{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--paper);color:var(--ink)}
+.mform .full{grid-column:1/-1}
+.msend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.msend small{color:var(--muted);font-size:13.5px}
+.thanks{color:var(--ok);font-weight:600;margin:0}
+.method{max-width:68ch}
+.method dl{display:grid;grid-template-columns:180px 1fr;gap:10px 18px;margin:0}
+.method dt{font-weight:600}
+.method dd{margin:0;color:var(--muted)}
+.faq details{border-bottom:1px solid var(--rule);padding:14px 0;max-width:72ch}
+.faq summary{cursor:pointer;font-weight:600;font-size:17px}
+.faq p{margin:10px 0 0}
+.related{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.related a{display:block;padding:14px 16px;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);text-decoration:none;font-weight:600}
+.claim{font-size:14.5px;color:var(--muted);max-width:72ch}
+footer{border-top:1px solid var(--rule);padding:28px 32px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;background:var(--surface)}
+footer nav{display:flex;flex-wrap:wrap;gap:18px}
+footer a{text-decoration:none}
+
+.emptystate{max-width:560px;margin:80px auto;text-align:center;padding:0 24px}
+.emptystate h1{margin:0 auto 12px}
+.slbar{display:none}
+.slbar[disabled]{display:none!important}
+
+/* build progress (opened from the builder) */
+.building{max-width:640px;margin:72px auto;padding:0 24px}
+.bcard{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:28px}
+.bcard .kick{margin:0 0 6px;color:var(--muted);font-size:14px;font-weight:600}
+.bcard h1{font-size:30px;max-width:none}
+.pbar{height:10px;border-radius:999px;background:var(--soft);margin:22px 0 10px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--marigold);transition:width .3s}
+.bstat{margin:0;color:var(--muted);font-size:14.5px}
+.blog{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--soft);font-size:14px;max-height:280px;overflow:auto}
+.blog li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--soft)}
+.blog .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--rule)}
+.blog .dot.ok{background:var(--ok)}.blog .dot.bad{background:#C2352B}.blog .dot.run{background:var(--marigold)}.blog .dot.feat{background:#D4A017}
+.blog .w{font-weight:600}.blog .t{color:var(--muted)}
+.berr{color:#C2352B;font-weight:600}
+.bnote2{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
+
+@media (max-width:1020px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{min-width:0}
+  .side{display:none}
+  .hgrid{grid-template-columns:1fr;gap:0}
+  .glance{margin-top:24px}
+  .slbar{display:flex;white-space:nowrap;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:25;box-shadow:0 6px 20px rgba(25,23,43,.25)}
+}
+@media (max-width:820px){
+  .nrow{grid-template-columns:1fr;gap:14px}
+  .nleft{flex-direction:row}
+  .nrow .avatar{width:56px;height:56px;font-size:19px}
+  .strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .strip > div:nth-child(5){border-left:0}
+  .strip > div:nth-child(-n+4){border-bottom:1px solid var(--rule)}
+  .kv{grid-template-columns:118px minmax(0,1fr)}
+  .ckv{grid-template-columns:minmax(0,1fr)}
+  .ckv > div.r0 + div.r0{border-top:1px solid var(--soft)}
+  .plans{grid-template-columns:1fr}
+  .fpaid{margin-left:0}
+  .gets,.glways{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .hero,.wrap{padding-left:18px;padding-right:18px}
+  .site{padding:14px 18px}.site nav a:not(.btn){display:none}
+  .nrow{padding:16px}
+  .fbar{padding:7px 16px}
+  .cnode .chead{padding:12px 14px 0}
+  .cnode .strip,.ckv{margin-left:14px;margin-right:14px}
+  .node .eact{position:absolute;top:10px;right:12px}
+  .slpill{padding:8px 10px}
+  .slpill .slt{display:none}
+  .cnode .cid{padding-right:44px}
+  .rnum{width:34px;height:34px;font-size:17px}
+  .ename h3{font-size:20px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strip > div{border-left:0!important;border-bottom:1px solid var(--rule)}
+  .strip > div:nth-child(odd){border-right:1px solid var(--rule)}
+  .strip > div:nth-last-child(-n+2){border-bottom:0}
+  .nrow .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nrow .strip > div:nth-last-child(-n+2){border-bottom:0}
+  .kv,.ckv > div{grid-template-columns:96px minmax(0,1fr)}
+  .dbody,.dhead{padding-left:14px;padding-right:14px}
+  .embeds{grid-template-columns:1fr}
+  .lbbot .lbr,.search{width:100%}
+  .lbbot .lbr{justify-content:flex-start}
+  .mform{grid-template-columns:1fr}
+  .related{grid-template-columns:1fr}
+  .method dl{grid-template-columns:1fr}
+  .qa{padding:8px 14px;position:static}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pbar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script id="app-js">
+/* One list page, four ways to open it:
+   - list.html                     QA preview of the list saved by the builder (view dropdown + Save as HTML)
+   - list.html?build=<job>         opened by the builder's "Create page": shows progress, then the list
+   - list.html?demo                homepage sample list (no dropdown, no save)
+   - list.html?demo=preview        builder's "Preview with demo data"
+   A page saved with "Save as HTML" carries its data in window.__CM and renders in public mode. */
+const STORE = 'creatormatchr_list_v1', SL = 'creatormatchr_shortlist_v1', PROG = 'creatormatchr_progress_v1', VIEWKEY = 'creatormatchr_view_v1';
+const CFG = window.__CM || {};
+const params = new URLSearchParams(location.search);
+const MODE = CFG.mode === 'public' ? 'public' : (params.has('demo') && params.get('demo') !== 'preview') ? 'home' : 'qa';
+const PUBLIC = MODE === 'public', HOME = MODE === 'home', QA = MODE === 'qa';
+const VIEWS = {compact:'Compact cards', rows:'Horizontal rows', fold:'Collapsible rows'};
+let view = (() => {
+  let v = PUBLIC ? CFG.view : HOME ? 'compact' : (params.get('view') || (() => { try { return localStorage.getItem(VIEWKEY); } catch(e){ return null; } })());
+  return VIEWS[v] ? v : 'compact';
+})();
+const app = document.getElementById('app');
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const compact = n => n == null ? '—' : n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/,'') + 'M' : n >= 1e3 ? (n/1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/,'') + 'K' : String(Math.round(n));
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtDate = d => d ? `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}` : '—';
+const cleanName = (n, u) => {
+  const t = String(n || '').normalize('NFKC')
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}️‍™®©|•·]/gu, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return t || u;
+};
+const firstChar = s => Array.from(String(s || '?'))[0] || '?';
+const shortAgo = d => { if (!d) return '—'; const days = Math.floor((Date.now() - d) / 864e5);
+  return days <= 0 ? 'Today' : days === 1 ? '1d ago' : days < 14 ? `${days}d ago` : days < 60 ? `${Math.round(days/7)}w ago` : `${months[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`; };
+const slug = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_-]+/g, '-').slice(0, 90) || 'creator-list';
+const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const IG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const PLAN_NAME = {gold:'Spotlight', silver:'Featured', bronze:'Boost'};
+const PLAN_PRICE = {gold:69, silver:25, bronze:15};
+/* same rule as the builder: gold above #1, silver mid-list, bronze further down */
+const slots = n => ({gold:0, silver:Math.max(1, Math.ceil(n/2)), bronze: n <= 4 ? n : Math.ceil(n*0.8)});
+const siteLabel = w => { try { const x = new URL(w); const t = (x.hostname.replace(/^www\./,'') + x.pathname).replace(/\/$/,''); return t.length > 42 ? t.slice(0,40) + '…' : t; } catch(e){ return w; } };
+const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const listWords = (arr, max) => arr.length <= max ? arr.join(', ').replace(/, ([^,]*)$/, ' and $1') : `${arr.slice(0, max).join(', ')} and ${arr.length - max} more`;
+const tipEr = r => `(Median likes + median comments) ÷ followers. From ${pl(r.nSample, 'post')}: the first 50 fetched, without ${r.pinned ? pl(r.pinned, 'pinned post') + ' and ' : 'pinned posts and '}the 3 newest posts, which are still collecting likes.`;
+const tipLikes = r => `Median of ${pl(r.nSample, 'post')}: the first 50 fetched, without pinned posts and the 3 newest. The median is the typical post, so one viral post can't inflate it.`;
+const tipViews = r => r.reelsAged.length
+  ? `Median of ${pl(r.reelsAged.length, 'Reel')} from the last ${r.posts.length} posts, leaving out Reels posted in the last 3 days.${r.reelsAged.length < 4 ? ' Based on very few Reels, so treat it as rough.' : ''}${r.reelEr != null ? ` Reel engagement (likes + comments ÷ views): ${r.reelEr.toFixed(1)}%.` : ''}`
+  : `No Reels older than 3 days in the last ${r.posts.length} posts.`;
+const tipPpw = r => `${pl(r.posts.length - r.pinned, 'post')} fetched (pinned left out), divided by the ${r.weeks.toFixed(1)} weeks from the oldest of them to today.`;
+/* label + ⓘ, with the ⓘ kept on the same line as the label's last word */
+const LBL = (text, tip) => { const w = text.split(' '), last = w.pop(); return `${w.length ? w.join(' ') + ' ' : ''}<span class="nw">${last} ${INFO(tip)}</span>`; };
+const INFO = tip => `<button class="info" type="button" aria-label="How this is calculated" data-tip="${esc(tip)}">i</button>`;
+/* Pink placeholders exist only in the QA preview; a public page never shows them. */
+const AI = (text, label) => PUBLIC ? '' : `<span class="ai" title="Placeholder: Claude will write this${label ? ' (' + esc(label) + ')' : ''}">${text}</span>`;
+const DISCLOSURE = /#ad\b|#ads\b|#sponsored\w*|#paidpartnership|#\w+partner\b|#partner\b|#collab(?:oration)?\b|#gifted\b|#pr\b|paid partnership|in (?:paid )?(?:collaboration|partnership) with/i;
+
+/* ---------- brand collabs ----------
+   The API gives only the caption text: no "Paid partnership" label, no tagged accounts, and captions often have
+   no @mention. So a post counts as a collab when its caption
+     (a) carries a disclosure: #ad, #sponsored, #gifted, #collab, "paid partnership" …, or
+     (b) has a "#BrandxCreator" style hashtag, or
+     (c) names a known brand together with promo wording: a discount code, "link in bio", "shop", "available on" …
+   Brand names come from: a list of known brands (matched as plain words, hashtags or handles), "#BrandxCreator"
+   hashtags, phrases like "partnered with Brand" / "code X on Brand", and @mentions when a caption has them.
+   @handles in the creator's own bio (usually their own label) are left out, and so are the other creators on the list.
+   Brands marked ~ are also everyday words ("Boots", "Dove", "Apple"), so they count only as #hashtag, @handle
+   or written with the brand's capitals. */
+const BRAND_LIST = `
+Amazon: amazon, amazon india, amazonin, amazonuk, amazon prime, prime day | Flipkart: flipkart, big billion days | Myntra | AJIO | Nykaa: nykaa, nykaabeauty, mynykaa | Nykaa Fashion: nykaa fashion, nykaafashion
+Meesho | Tata CLiQ: tata cliq, tatacliq | Tata Neu: tata neu, tataneu | Purplle | FirstCry | Lenskart | Pepperfry | Croma | JioMart | BigBasket: bigbasket, big basket | Blinkit | Zepto
+Swiggy: swiggy, swiggy instamart, instamart | Zomato | Uber Eats: uber eats, ubereats | Deliveroo | ~Uber | Rapido | MakeMyTrip: makemytrip, make my trip | Goibibo | Cleartrip | Airbnb | Booking.com: booking.com, bookingcom | Agoda
+~IndiGo: indigo, goindigo | Vistara | Air India: air india, airindia | Emirates | Etihad
+~CRED: cred, credclub | Paytm | PhonePe | Google Pay: google pay, gpay | Zerodha | Groww | Upstox | Angel One: angel one, angelone | INDmoney | HDFC Bank: hdfc, hdfc bank | ICICI Bank: icici, icici bank | Axis Bank: axis bank | SBI | Kotak
+TCS: tcs, tata consultancy services | Oracle | Infosys | Wipro | HCLTech: hcltech, hcl tech | Tech Mahindra | Accenture | IBM | Microsoft | Google | ~Apple | Samsung | OnePlus | Xiaomi: xiaomi, redmi | realme | ~vivo | ~OPPO: oppo
+iQOO | ~Nothing: nothing phone, nothing | Motorola | Lenovo | ~HP | Dell | ASUS | Acer | Sony | JBL | ~boAt: boat, boat lifestyle, boatnirvana | ~Noise: noise, gonoise | Fire-Boltt: fire-boltt, fireboltt | Canon | Nikon | GoPro
+Adobe | Canva | Notion | Spotify | Netflix | Prime Video: prime video, primevideo, primevideoin | JioHotstar: jiohotstar, jiocinema, hotstar | YouTube | Intel | AMD | NVIDIA | Logitech | Razer
+Mamaearth | SUGAR Cosmetics: sugar cosmetics, sugarcosmetics | ~Plum: plum, plum goodness, plumgoodness | Lakmé: lakme, lakmeindia | Maybelline | L'Oréal Paris: loreal, l'oreal, loreal paris, lorealparis | Garnier | NIVEA
+~Minimalist: minimalist, beminimalist | The Derma Co: derma co, the derma co, thedermaco | Dot & Key: dot & key, dot and key, dotandkey | Foxtale | Bella Vita: bella vita, bellavita, bellavitaorganic | Forest Essentials | Kama Ayurveda
+Biotique | Himalaya | WOW Skin Science: wow skin science, wowskinscience | mCaffeine | ~Pilgrim | Swiss Beauty | Kay Beauty | Renée Cosmetics: renee cosmetics, reneecosmetics | Faces Canada | Colorbar | Lotus Herbals
+Pond's: ponds, pond's | Vaseline | ~Dove | Cetaphil | CeraVe | Neutrogena | La Roche-Posay: la roche posay, la roche-posay, larocheposay | Bioderma | The Ordinary: the ordinary, theordinary | Olay | Clinique | Estée Lauder: estee lauder
+~MAC: mac, mac cosmetics, maccosmetics | Fenty Beauty | Rare Beauty | Huda Beauty | Charlotte Tilbury | Glossier | Sephora | ~Benefit: benefit, benefit cosmetics | ~NARS: nars | e.l.f.: e.l.f., elf cosmetics, elfcosmetics | NYX
+Rimmel: rimmel, rimmel london | Revlon | Too Faced | Urban Decay | Dior | Chanel | YSL Beauty: ysl, ysl beauty | Lancôme: lancome | Kiehl's: kiehls, kiehl's | Innisfree | Laneige | COSRX | TRESemmé: tresemme | Pantene
+Head & Shoulders: head & shoulders, head and shoulders | Schwarzkopf | Dyson | Philips | Braun | Gillette | Bombay Shaving Company | Beardo | The Man Company | Ustraa | Wild Stone | Fogg | Bath & Body Works: bath & body works, bath and body works | The Body Shop | ~Lush
+~Boots | Superdrug | Lookfantastic | Cult Beauty | Space NK | Selfridges | Harrods | ASOS | Boohoo | PrettyLittleThing: prettylittlething, pretty little thing | M&S: m&s, marks & spencer, marks and spencer | Tesco | Sainsbury's: sainsburys, sainsbury's | Waitrose | Primark | John Lewis | Gymshark
+Zara | ~H&M: h&m, hm | Uniqlo | ~Mango | Levi's: levis, levi's | Nike | adidas | ~PUMA: puma | Reebok | ASICS | New Balance | Skechers | Decathlon | Bata | Woodland | Fastrack | Titan | Tanishq | CaratLane | GIVA: giva
+FabIndia | ~Biba | Libas | Westside | Pantaloons | The Souled Store | Bewakoof | Snitch | Rare Rabbit | Allen Solly | Van Heusen | Peter England | Tommy Hilfiger | Calvin Klein | Michael Kors | Gucci | Louis Vuitton | Prada | Daniel Wellington | Fossil | Casio
+Coca-Cola: coca-cola, coca cola, cocacola | Pepsi | Red Bull: red bull, redbull | Sprite | Thums Up | Maggi | Nestlé: nestle | Cadbury | KitKat | Amul | Britannia | Haldiram's: haldirams, haldiram's | Starbucks | McDonald's: mcdonalds, mcdonald's | Domino's: dominos, domino's | KFC | Burger King | Pizza Hut
+Chaayos | Blue Tokai | Sleepy Owl | Paper Boat | Yoga Bar | The Whole Truth | MuscleBlaze | Optimum Nutrition | Myprotein | HealthKart | cult.fit: cult.fit, cultfit | Huel | Oatly
+Tata Motors | Mahindra | Maruti Suzuki | Hyundai | ~Kia | Toyota | ~Honda | BMW | Mercedes-Benz: mercedes, mercedes-benz | Audi | Royal Enfield | Ather | Ola Electric | Tesla
+Dream11 | MPL | Zupee | WinZO | Duolingo | Unacademy | Physics Wallah: physics wallah, physicswallah | upGrad | BYJU'S: byjus, byju's | Coursera | Skillshare | Shopify | NordVPN | Surfshark | Hostinger | Grammarly | Audible`;
+const norm = s => String(s || '').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[’‘]/g, "'");
+const compactKey = s => norm(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const KNOWN = [];          // {name, re (case-insensitive words), reCase (exact capitals, for ~ brands)}
+const KEY = new Map();     // compact key → brand name, for hashtags and handles
+BRAND_LIST.split(/[|\n]/).map(x => x.trim()).filter(Boolean).forEach(entry => {
+  const amb = entry.startsWith('~'), [disp, al] = entry.replace(/^~/, '').split(':').map(x => x.trim());
+  const aliases = [disp, ...(al ? al.split(',').map(x => x.trim()) : [])];
+  aliases.forEach(a => { const k = compactKey(a); if (k.length >= 2 && !KEY.has(k)) KEY.set(k, disp); });
+  const words = a => `(?<![\\p{L}\\p{N}@#])${norm(a).split(/\s+/).map(reEsc).join("[\\s-]+").replace(/'/g, "'?")}(?![\\p{L}\\p{N}])`;
+  KNOWN.push({name: disp,
+    re: amb ? null : new RegExp(aliases.map(words).join('|'), 'iu'),
+    reCase: amb ? new RegExp(words(disp), 'gu') : null});
+});
+/* everyday-word brands count only mid-sentence with the brand's capitals: "with Boots," yes, "Apple pie for breakfast" no */
+const caseHit = (re, text) => { for (const m of text.matchAll(re)){ const before = text.slice(0, m.index).replace(/[ \t]+$/, ''); if (before && (!/[.!?\n]$/.test(before) || /\b(?:ft|feat|w|vs|by|x)\.$/i.test(before))) return true; } return false; };
+const hitBrand = (b, text) => (b.re && b.re.test(text)) || (b.reCase && caseHit(b.reCase, text));
+const KEYS_DESC = [...KEY.keys()].filter(k => k.length >= 3).sort((a, b) => b.length - a.length);
+const TAG_SUFFIX = new Set(['india','in','official','uk','us','usa','global','partner','partners','partnership','ad','ads','collab','haul','review','finds','beauty','store','shop','x','love','fam']);
+const STOP = new Set(['i','my','me','you','your','our','us','the','this','that','a','an','link','bio','insta','instagram','reels','reel','it','them','her','him','love','all','everyone','team','friends','mom','dad']);
+function brandFromToken(tok){
+  const k = compactKey(tok);
+  if (KEY.has(k)) return KEY.get(k);
+  for (const key of KEYS_DESC) if (k.startsWith(key)){ const rest = k.slice(key.length); if (TAG_SUFFIX.has(rest)) return KEY.get(key); }
+  return null;
+}
+function tidyName(raw){
+  const words = norm(raw).replace(/^\W+|\W+$/g, '').split(/[._\s]+/).filter(Boolean);
+  while (words.length > 1 && TAG_SUFFIX.has(words[words.length - 1].toLowerCase())) words.pop();
+  const s = words.map(w => /^[a-z]+$/.test(w) ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+  return s.length > 1 ? s : null;
+}
+const PROMO_I = /\b(?:use (?:my )?code|apply (?:my )?code|coupon|promo ?code|discount|\d{1,2}\s?%\s?off|flat \d+\s?(?:%|off)|link (?:is )?in (?:my )?bio|shop (?:now|here|the|it|via)|available (?:on|at|now)|buy (?:now|here|it)|order (?:now|yours|it)|giveaway|pr package|sent (?:me|this|over)|swipe up)\b/i;
+const PROMO_CODE = /\bcode\s*[:\-]?\s*[A-Z]+\d+[A-Z\d]*\b/;
+const PHRASE = /\b(?:partner(?:ed|ing)? with|in (?:paid )?(?:partnership|collaboration|collab) with|collab(?:oration)? with|sponsored by|gifted by|sent by|powered by|courtesy of|code\s+[A-Z0-9]{3,}\s+(?:on|at)|(?:available|shop) (?:on|at))\s+@?([\p{L}\p{N}&'’.\-]+(?:\s+[\p{L}\p{N}&'’.\-]+){0,2})/giu;
+let LIST_USERS = new Set();
+
+/* Reads one caption. Returns the brands it names and why it counts as a collab (or not). */
+function readCaption(caption, ctx){
+  const out = {brands: [], disclosed: '', xtag: '', said: '', promo: '', collab: false};
+  if (!caption) return out;
+  const text = norm(caption), strong = new Map(), weak = new Map();
+  const add = (m, name) => { if (!name) return; const k = name.toLowerCase(); if (ctx.skipNames.has(k)) return; if (!m.has(k)) m.set(k, name); };
+  KNOWN.forEach(b => { if (hitBrand(b, text)) add(strong, b.name); });
+  for (const m of text.matchAll(/#([\p{L}\p{N}_]{2,40})/gu)){
+    const tag = m[1], k = compactKey(tag);
+    add(strong, brandFromToken(tag));
+    for (let i = 3; i < k.length - 2; i++){            // #BrandxCreator / #CreatorxBrand
+      if (k[i] !== 'x') continue;
+      const left = k.slice(0, i), right = k.slice(i + 1), orig = norm(tag).replace(/[^A-Za-z0-9]/g, '');
+      const side = ctx.selfKeys.some(s => right.startsWith(s)) ? [left, orig.slice(0, i)] : ctx.selfKeys.some(s => left.startsWith(s)) ? [right, orig.slice(i + 1)] : null;
+      if (side && side[0].length >= 3){ add(strong, KEY.get(side[0]) || brandFromToken(side[0]) || tidyName(side[1])); out.xtag = '#' + tag; break; }
+    }
+  }
+  for (const m of text.matchAll(PHRASE)){
+    const raw = m[1], hit = KNOWN.find(b => hitBrand(b, ' ' + raw));
+    const cue = m[0].slice(0, m[0].length - m[1].length).replace(/\s*@?$/, '').trim();
+    if (hit){ add(strong, hit.name); out.said = out.said || cue; continue; }
+    const words = [];
+    for (const w of raw.split(/\s+/)){ if (!/^\p{Lu}/u.test(w) || STOP.has(w.toLowerCase())) break; words.push(w.replace(/[’'.]s?$/, '')); }
+    if (words.length){ add(strong, words.join(' ')); out.said = out.said || cue; }
+  }
+  for (const m of text.matchAll(/(^|[^\w@.])@([A-Za-z0-9._]{2,30})/g)){
+    const h = m[2].replace(/\.+$/, ''), k = h.toLowerCase();
+    if (k === ctx.own || LIST_USERS.has(k) || ctx.skipHandles.has(k)) continue;
+    const known = brandFromToken(h);
+    known ? add(strong, known) : add(weak, tidyName(h));   // unknown @handles could be a person, so they never make a post a collab on their own
+  }
+  out.disclosed = (text.match(DISCLOSURE) || [''])[0];
+  out.promo = (text.match(PROMO_I) || text.match(PROMO_CODE) || [''])[0];
+  out.collab = !!(out.disclosed || out.xtag || out.said || (strong.size && out.promo));
+  out.brands = out.collab ? [...new Map([...strong, ...weak]).values()] : [];
+  return out;
+}
+const whyOf = x => x.disclosed ? `disclosed: ${x.disclosed}` : x.xtag ? `collab hashtag: ${x.xtag}` : x.said ? `caption says “${x.said}”` : `brand + promo: “${x.promo}”`;
+
+function tierOf(f){
+  if (f == null) return 'Unknown';
+  if (f < 10000) return 'Nano'; if (f < 100000) return 'Micro'; if (f < 500000) return 'Mid-tier';
+  if (f < 1000000) return 'Macro'; return 'Mega';
+}
+function tierRange(t){ return {Nano:'1K–10K', Micro:'10K–100K', 'Mid-tier':'100K–500K', Macro:'500K–1M', Mega:'1M+'}[t] || ''; }
+
+const DAY = 864e5;
+const median = arr => { if (!arr.length) return null; const v = [...arr].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const ts = p => new Date(p.timestamp).getTime();
+
+/* Rules (agreed for now):
+   - Pinned: any of the first 3 posts that is older than the 4th post.
+   - Median likes / comments / engagement: first 50 posts, minus pinned, minus the 3 newest.
+   - Median Reel views: all fetched Reels (up to 100 posts) older than 3 days.
+   - Top 3 Reels: all fetched Reels, by views.
+   - Posts/week: fetched posts (no pinned) ÷ weeks from the oldest one to today.
+   - Collab posts: all fetched posts. Brands: from those posts' captions. */
+function analyse(c, i){
+  const posts = (c.media || []).slice(), now = Date.now();
+  const pinned = new Set();
+  if (posts.length > 3){ const t4 = ts(posts[3]); posts.slice(0, 3).forEach(p => { if (ts(p) < t4) pinned.add(p.id); }); }
+  const feed = posts.filter(p => !pinned.has(p.id));
+  const sample = posts.slice(0, 50).filter(p => !pinned.has(p.id)).slice(3);
+  const likeArr = sample.filter(p => typeof p.like_count === 'number').map(p => p.like_count);
+  const comArr = sample.filter(p => typeof p.comments_count === 'number').map(p => p.comments_count);
+  const medLikes = median(likeArr), medCom = median(comArr);
+  const er = c.followers_count && medLikes != null ? (medLikes + (medCom || 0)) / c.followers_count * 100 : null;
+  const reels = posts.filter(p => p.media_type === 'VIDEO' && typeof p.view_count === 'number');
+  const reelsAged = reels.filter(p => now - ts(p) >= 3 * DAY);
+  const medViews = median(reelsAged.map(p => p.view_count));
+  const reelEr = median(reelsAged.filter(p => p.view_count > 0 && typeof p.like_count === 'number')
+                                 .map(p => (p.like_count + (p.comments_count || 0)) / p.view_count * 100));
+  const topReels = reels.slice().sort((a, b) => b.view_count - a.view_count).slice(0, 3);
+  const times = feed.map(ts).filter(t => !isNaN(t));
+  const oldest = times.length ? Math.min(...times) : null, newest = times.length ? Math.max(...times) : null;
+  const weeks = oldest ? (now - oldest) / (7 * DAY) : 0;
+  const ppw = feed.length && weeks > 0 ? feed.length / weeks : null;
+  const own = String(c.username || '').toLowerCase();
+  const bioHandles = [...norm(c.biography).matchAll(/(^|[^\w@.])@([A-Za-z0-9._]{2,30})/g)].map(m => m[2].replace(/\.+$/, '').toLowerCase());
+  const first = compactKey(cleanName(c.name, '').split(/\s+/)[0]);
+  const ctx = {own, skipHandles: new Set(bioHandles), skipNames: new Set(bioHandles.map(h => (brandFromToken(h) || tidyName(h) || '').toLowerCase()).filter(Boolean)),
+               selfKeys: [...new Set([compactKey(own).replace(/\d+$/, ''), first].filter(k => k.length >= 3))]};
+  const items = posts.map(p => ({p, ...readCaption(p.caption, ctx)})).filter(x => x.collab).sort((a, b) => ts(b.p) - ts(a.p));
+  const collabs = items.map(x => x.p);
+  const tally = new Map();
+  items.forEach(({p, brands}) => brands.forEach(b => { const t = tally.get(b) || {name:b, count:0, last:0}; t.count++; t.last = Math.max(t.last, ts(p)); tally.set(b, t); }));
+  const brands = [...tally.values()].sort((a, b) => b.count - a.count || b.last - a.last);
+  c.display = cleanName(c.name, c.username);
+  return { rank: i + 1, c, posts, sample, pinned: pinned.size, medLikes, medCom, er, nSample: likeArr.length,
+           reels, reelsAged, medViews, reelEr, topReels, ppw, weeks, last: newest ? new Date(newest) : null,
+           inactive: newest ? now - newest > 30 * DAY : false, collabs, items, brands, unnamed: items.filter(x => !x.brands.length).length,
+           tier: tierOf(c.followers_count), hiddenLikes: sample.length && !likeArr.length };
+}
+
+/* ---------- sample list (homepage + builder preview): fictional creators, numbers made up ---------- */
+function demoData(title){
+  const names = [
+    ['maya.makes.faces','Maya Okafor','Makeup artist · skin-first glam · London\nCollabs: hello@mayamakesfaces.co'],
+    ['thepaletteedit','Riya Desai','Swatches, dupes and honest reviews 💄\nLondon | she/her'],
+    ['glowwithjo','Jo Whitfield','Skincare for sensitive skin. Esthetician.\nSE London · jo@glowwithjo.co'],
+    ['brushesandbrunch','Amara Lewis','Beauty, brunch and everything in between\nLondon 🇬🇧'],
+    ['lashlab.london','Sofia Marin','Lash tech + beauty creator\nBookings via link'],
+    ['bareskin.ben','Ben Adeyemi','Men\'s grooming, simply. London-based.\nben@bareskinben.com'],
+    ['nailedit.nadia','Nadia Khan','Nail art every Friday 💅\nEast London'],
+    ['softglam.sam','Samira Begum','Soft glam & modest beauty\nLondon · PR: sam@softglam.studio']
+  ];
+  const feat = [
+    ['theglowtheory.ldn','Priya Sharma','Clean beauty, real skin ✨ London\nCollabs: priya@theglowtheory.co.uk','gold'],
+    ['contourqueen.uk','Chloe Martin','Bridal + editorial makeup artist. Booking now for 2027.','silver'],
+    ['dewydiaries','Hannah Osei','Skincare diaries from a London flat 🌿\nhello@dewydiaries.com','bronze']
+  ];
+  /* demo collab captions, mostly without @mentions (like most real captions): brand words, #BrandxCreator tags, codes */
+  const caps = fn => [
+    'Morning skin routine with Boots, my winter must-haves #ad',
+    `Pillow Talk everything 💋 Use code ${fn.toUpperCase()}15 for 15% off at Charlotte Tilbury`,
+    `#Glossierx${fn} the new Cloud Paint shades are here`,
+    'GRWM using MAC Studio Fix, everything is linked in bio #partner',
+    'In paid partnership with Boots: my winter skincare edit',
+    'Prime Day beauty haul from Amazon, all linked in bio',
+    'Double cleanse with CeraVe, the one I keep repurchasing #gifted',
+    'Serums I actually rate from The Ordinary, shop the edit via the link in bio',
+    `Sephora opening haul! Code ${fn.toUpperCase()}10 gets you 10% off`,
+    'Self-care Sunday with @dove #ad',
+    'Lip swatches ft. Rimmel #collab',
+    'Lookfantastic beauty box unboxing #ad',
+    `#Superdrugx${fn} own-brand dupes that actually work`,
+    'Loving my new routine with this launch #ad'
+  ];
+  const all = [...names, ...feat];
+  const now = Date.now(), day = 864e5;
+  const built = all.map(([u, nm, bio, plan], i) => {
+    const followers = [48200, 23900, 71300, 15400, 36800, 12100, 58600, 29400, 88400, 41200, 19700][i];
+    const gap = [0.9, 1.6, 2.4, 3.1, 1.2, 4.5, 2.0, 1.4, 1.8, 2.7, 3.6][i];   // days between posts
+    const span = 5 + (i % 6);   // how many different collab captions this creator rotates through
+    let ads = 0;
+    const media = Array.from({length:100}, (_, k) => {
+      const likes = Math.round(followers * (0.02 + ((i*7+k*13)%40)/1000) * (k === 17 ? 6 : 1));   // one viral post
+      const isAd = (k + i) % 6 === 0, cl = caps(nm.split(' ')[0]);
+      const type = (k + i) % 3 === 0 ? 'IMAGE' : (k + i) % 3 === 1 ? 'VIDEO' : 'CAROUSEL_ALBUM';
+      const caption = isAd ? cl[(i * 3 + (ads++ % span) * (1 + i % 2)) % cl.length] : (k % 9 === 4 ? 'Thank you Mum for the best Sunday lunch, link in bio for the recipe' : 'Get ready with me for the weekend');
+      return {
+        id:`demo${i}_${k}`, caption,
+        like_count: likes, comments_count: Math.round(likes * 0.03),
+        ...(type === 'VIDEO' ? {view_count: Math.round(followers * (0.6 + ((i*11+k*7)%50)/25))} : {}),
+        timestamp: new Date(now - (k * gap + 0.4 + i*0.1) * day).toISOString(),
+        permalink: '', media_type: type
+      };
+    });
+    if (i % 2 === 0) { media.unshift({...media[90], id:`demo${i}_pin`, like_count: media[90].like_count * 4}); media.pop(); }   // pinned old post
+    const c = {id:`demo${i}`, username:u, name:nm, biography:bio, followers_count:followers, follows_count:600+i*90,
+            media_count:300+i*41, website: i%2 ? '' : `https://${u.replace(/\./g,'')}.co`, profile_picture_url:'', media};
+    return plan ? {...c, plan} : c;
+  });
+  const creators = built.filter(c => !c.plan);
+  return {title: title || `Top ${creators.length} London Micro Beauty Influencers on Instagram in ${new Date().getFullYear()}`,
+          fetchedAt:new Date().toISOString(), postsPerCreator:100, demo:true,
+          creators, featured: built.filter(c => c.plan), failed: HOME ? [] : [{username:'private.account', reason:'not found, or not a business/creator account'}]};
+}
+
+/* ---------- start ---------- */
+const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORE)); } catch(e){ return null; } };
+const hasList = d => d && d.creators && d.creators.length;
+const emptyState = () => { app.innerHTML = `<div class="emptystate"><h1>No list yet</h1><p>Build a list in the list builder first. The page is generated from the creators you add there.</p><p><a class="btn primary" href="builder.html">Open the list builder</a></p></div>`; };
+
+if (PUBLIC) render(CFG.data);
+else if (HOME) render(demoData());
+else if (params.get('demo') === 'preview'){
+  const d = demoData((params.get('title') || '').trim());
+  try { localStorage.setItem(STORE, JSON.stringify(d)); } catch(e){}
+  history.replaceState(null, '', location.pathname);
+  render(d);
+}
+else if (params.has('build')) waitForBuild(params.get('build'));
+else { const d = loadStore(); hasList(d) ? render(d) : emptyState(); }
+
+/* The builder writes its progress to localStorage; this tab follows it, then shows the finished list. */
+function waitForBuild(job){
+  app.innerHTML = `<div class="building"><div class="bcard">
+    <p class="kick">Building your list page</p>
+    <h1 id="bt">Waiting for the builder…</h1>
+    <div class="pbar"><i id="bbar"></i></div>
+    <p class="bstat" id="bstat">Starting…</p>
+    <ol class="blog" id="blog"></ol>
+    <p class="bnote2" id="bnote">Keep the builder tab open until this finishes. The list opens here by itself.</p>
+  </div></div>`;
+  const $ = id => document.getElementById(id);
+  let lastLen = -1;
+  (function tick(){
+    let p = null; try { p = JSON.parse(localStorage.getItem(PROG)); } catch(e){}
+    if (!p || String(p.job) !== job){ setTimeout(tick, 400); return; }
+    $('bt').textContent = p.title || 'Your list';
+    $('bbar').style.width = (p.total ? Math.round(p.done / p.total * 100) : 0) + '%';
+    $('bstat').textContent = p.status === 'running' ? `Fetching ${Math.min(p.done + 1, p.total)} of ${p.total} · ${p.calls} API calls used` : `${p.done} of ${p.total} processed · ${p.calls} API calls used`;
+    if (p.log && p.log.length !== lastLen){
+      lastLen = p.log.length;
+      $('blog').innerHTML = p.log.slice().reverse().map(l => `<li><span class="dot ${esc(l.state)}"></span><span><span class="w">@${esc(l.u)}</span> <span class="t">${esc(l.text)}</span></span></li>`).join('');
+    }
+    if (p.status === 'done'){
+      const d = loadStore();
+      if (hasList(d) && String(d.jobId) === job){ history.replaceState(null, '', location.pathname); scrollTo(0, 0); render(d); return; }
+    }
+    if (p.status === 'error'){
+      $('bstat').innerHTML = `<span class="berr">${esc(p.msg || 'Something went wrong.')}</span>`;
+      $('bnote').innerHTML = `<a href="builder.html">Back to the builder</a>`;
+      return;
+    }
+    if (p.status === 'running' && Date.now() - p.at > 90000) $('bnote').innerHTML = `The builder hasn't reported anything for a while. Is its tab still open? <a href="builder.html">Back to the builder</a>`;
+    setTimeout(tick, 400);
+  })();
+}
+
+function render(data){
+  const allIn = [...(data.creators || []), ...(data.featured || [])];
+  LIST_USERS = new Set(allIn.map(c => String(c.username || '').toLowerCase()));
+  const rows = data.creators.map(analyse);
+  const n = rows.length, fetched = new Date(data.fetchedAt);
+  const title = String(data.title || data.listName || 'Creator list').trim();
+  const totalCollabs = rows.reduce((s,r) => s + r.collabs.length, 0);
+  const medEr = median(rows.map(r => r.er).filter(v => v != null));
+  const medViewsList = median(rows.map(r => r.medViews).filter(v => v != null));
+  const tiers = [...new Set(rows.map(r => r.tier))];
+  const posts = data.postsPerCreator || 50;
+  const feats = (data.featured || []).map((c, i) => ({...analyse(c, i), rank: null, plan: c.plan}));
+  const everyone = [...rows, ...feats];
+  const slot = slots(n), seq = [];
+  const featAt = k => feats.filter(f => slot[f.plan] === k).forEach(f => seq.push(f));
+  featAt(0); rows.forEach((r, i) => { seq.push(r); featAt(i + 1); });
+  const listBrands = (() => { const t = new Map(); rows.forEach(r => r.brands.forEach(b => t.set(b.name, (t.get(b.name) || 0) + b.count))); return [...t.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); })();
+  const titleNum = +((title.match(/\b\d{1,3}\b/) || [])[0] || 0);
+  const mismatch = titleNum && titleNum !== n;
+  const fact = `These ${n} creators have a median engagement rate of ${medEr != null ? medEr.toFixed(1) + '%' : '—'}, and their recent posts include ${totalCollabs} brand collab posts${listBrands.length ? ` with brands like ${listWords(listBrands, 3)}` : ''}.`;
+  const desc = `${title}: compare followers, engagement, Reel views, contact emails and the brands each creator has worked with. Updated ${fmtDate(fetched)}.`;
+  document.title = `${title} · Creatormatchr`;
+  document.querySelector('meta[name=description]').setAttribute('content', desc);
+  document.body.classList.toggle('clean', PUBLIC);
+
+  const viewOptions = Object.entries(VIEWS).map(([k, v]) => `<option value="${k}"${k === view ? ' selected' : ''}>${v}</option>`).join('');
+  const qaBar = QA ? `
+  <div class="qa" role="region" aria-label="QA preview bar">
+    <span><strong>QA preview</strong> ${data.demo ? '<span class="pill">Demo data</span>' : ''} Data fetched ${fmtDate(fetched)} · ${posts} posts per creator
+      ${mismatch ? `<span class="pill warn" title="The number in the title doesn't match the numbered creators on the page">Title says ${titleNum}, list has ${n}</span>` : ''}</span>
+    <span class="grp">
+      <label class="sw">View <select id="viewSel" aria-label="Page view">${viewOptions}</select></label>
+      <label class="sw"><input type="checkbox" id="aiToggle" checked> Highlight placeholders Claude will write</label>
+      ${data.failed && data.failed.length ? `<details><summary>${data.failed.length} skipped</summary><ul>${data.failed.map(f => `<li>@${esc(f.username)}: ${esc(f.reason)}</li>`).join('')}</ul></details>` : ''}
+      <button class="qbtn" type="button" id="saveHtml" title="Download this page as one HTML file, ready to publish">Save as HTML</button>
+      <a href="builder.html">Back to the builder</a>
+    </span>
+  </div>` : HOME ? `
+  <div class="qa" role="region" aria-label="Demo bar">
+    <span><strong>Demo list</strong> <span class="pill">Every list link opens this sample</span> Data fetched ${fmtDate(fetched)} · ${posts} posts per creator</span>
+    <label class="sw"><input type="checkbox" id="aiToggle" checked> Highlight placeholders Claude will write</label>
+    <a href="index.html">Back to the homepage</a>
+  </div>` : '';
+
+  const faqs = [
+    ['How much do these creators charge?', 'Claude answers from sourced rate data for this market and tier.', true],
+    ['Which brands work with these creators?', listBrands.length
+      ? `In their last ${posts} posts, these creators disclosed collabs with ${listWords(listBrands, 6)}. Open any creator's brand names to see the posts.`
+      : `None of these creators named a brand in their recent collab captions.`, false],
+    ['How do I contact these creators?', `Every profile shows the email from the creator's Instagram bio, in full and free to use. If a creator doesn't list one, ask us for a free custom list and we'll find the best way to reach them.`, false],
+    ['Is Creatormatchr free for brands?', `Yes, completely. Browsing lists, contact emails, shortlists and custom lists are all free. Our only paid product is a featured spot that creators can buy, and it's always labelled "Featured · Paid placement".`, false],
+    [`What counts as a ${tiers[0] ? tiers[0].toLowerCase() : 'micro'} influencer?`, 'Claude explains the follower range and what that size means for reach, cost and engagement.', true]
+  ].filter(f => !(PUBLIC && f[2]));
+
+  app.innerHTML = `${qaBar}
+  <header class="site">
+    <a class="logo" href="index.html">creator<span>matchr</span></a>
+    <nav aria-label="Main"><a href="index.html">Find influencers</a><a href="#">Methodology</a><a href="pricing.html">Pricing</a><a class="btn primary small" href="#get-listed">Get listed</a></nav>
+  </header>
+
+  <section class="hero"><div class="hgrid"><div>
+    <div class="crumbs"><a href="index.html">Home</a> / <a href="#">Influencers</a> / ${esc(title)}</div>
+    <h1>${esc(title)}</h1>
+    <div class="byline">
+      <span>Updated ${fmtDate(fetched)}</span>
+      ${PUBLIC ? '' : `<span>Reviewed by ${AI('[Editor name]','reviewer')}</span>`}
+      <span>${n} creators</span>
+      ${feats.length ? `<span>Includes ${feats.length} paid featured profile${feats.length>1?'s':''}, clearly labelled</span>` : ''}
+    </div>
+    ${PUBLIC ? `<p class="intro">${esc(fact)}</p>` : `<p class="intro"><span class="ai-tag">AI</span>${AI(`${esc(fact)} Claude will write a 2–3 sentence intro here from the list's own data: who these creators are, which brands work with them and what they're best for.`,'intro')}</p>`}
+    <div class="hacts">
+      <a class="btn small primary" href="#get-listed">Get listed on this list</a>
+      <a class="btn small" href="pricing.html">See featured plans</a>
+    </div>
+    <details class="criteria">
+      <summary>How we chose these creators</summary>
+      <ul>
+        <li>Public business or creator account on Instagram.</li>
+        ${PUBLIC ? '' : `<li>${AI('Based in the city or region the list is about, confirmed from bio, captions and location tags.','location rule')}</li>`}
+        <li>Posted in the last 30 days and at least once a week on average.</li>
+        <li>At least one disclosed brand collab in their last ${posts} posts.</li>
+        <li>Checked by a person before publishing.</li>
+      </ul>
+    </details>
+    </div>
+    <aside class="glance" aria-labelledby="ag">
+      <h2 id="ag">List at a glance</h2>
+      <div class="faces" aria-hidden="true">${rows.slice(0, 7).map(r => r.c.profile_picture_url ? `<img src="${esc(r.c.profile_picture_url)}" alt="" loading="lazy" data-i="${esc(firstChar(r.c.display).toUpperCase())}">` : `<div>${esc(firstChar(r.c.display).toUpperCase())}</div>`).join('')}${n > 7 ? `<div class="plus">+${n - 7}</div>` : ''}</div>
+      <dl class="gstats">
+        <div><dt>Creators</dt><dd>${n}</dd></div>
+        <div><dt>Combined followers</dt><dd>${compact(rows.reduce((t, r) => t + (r.c.followers_count || 0), 0))}</dd></div>
+        <div><dt>Median eng. rate</dt><dd>${medEr != null ? medEr.toFixed(1) + '%' : '—'}</dd></div>
+        <div><dt>Collab posts found</dt><dd>${totalCollabs}</dd></div>
+      </dl>
+      <p class="gmix">${['Mega','Macro','Mid-tier','Micro','Nano'].map(t => [t, rows.filter(r => r.tier === t).length]).filter(x => x[1]).map(([t, k]) => `<b>${k}</b> ${t}`).join(' · ')}${medViewsList != null ? ` · median Reel views <b>${compact(medViewsList)}</b>` : ''}</p>
+      <a class="btn small primary" href="#creators">Jump to the list</a>
+    </aside>
+  </div></section>
+
+  <div class="wrap">
+    <main>
+      <div class="listbar" id="creators">
+        <div class="lbtop">
+          <div class="chips" role="group" aria-label="Filter by size">
+            <button class="fchip" type="button" aria-pressed="true" data-tier="all">All sizes</button>
+            ${tiers.map(t => `<button class="fchip" type="button" aria-pressed="false" data-tier="${t}">${t} ${tierRange(t) ? '<span style="opacity:.7">(' + tierRange(t) + ')</span>' : ''}</button>`).join('')}
+          </div>
+        </div>
+        <div class="lbbot">
+          <span id="lbcount"></span>
+          <span class="lbr">
+            <input class="search" id="q" type="search" placeholder="Search creators" aria-label="Search creators by name or username">
+            ${PUBLIC ? `<label class="vsel">View <select id="viewSel" aria-label="Page view">${viewOptions}</select></label>` : ''}
+            <button class="link" type="button" id="expAll" hidden>Expand all profiles</button>
+          </span>
+        </div>
+      </div>
+      <ol class="nodes" id="nodes" aria-label="Creators"></ol>
+      <p class="nomatch" id="nomatch" hidden>No creators match. Try another size or search.</p>
+
+      <section class="lower" id="compare" aria-labelledby="glance">
+        <h2 class="sec" id="glance">Compare at a glance</h2>
+        <div class="tablewrap">
+          <table id="tbl">
+            <thead><tr>
+              <th><button type="button" data-k="rank" data-dir="asc">#</button></th>
+              <th>Creator</th>
+              <th>Size</th>
+              <th class="num"><button type="button" data-k="followers">Followers</button></th>
+              <th class="num"><button type="button" data-k="er" title="Engagement rate">Eng. rate</button></th>
+              <th class="num"><button type="button" data-k="ppw" title="Posts per week">Posts/wk</button></th>
+              <th class="num"><button type="button" data-k="collabs" title="Brand collab posts found in captions">Collabs</button></th>
+              ${PUBLIC ? '' : '<th>Best for</th>'}
+            </tr></thead>
+            <tbody>
+              ${rows.map(r => `<tr data-u="${esc(r.c.username)}" data-rank="${r.rank}" data-followers="${r.c.followers_count||0}" data-er="${r.er??-1}" data-ppw="${r.ppw??-1}" data-collabs="${r.collabs.length}">
+                <td><span class="rk">${r.rank}</span></td>
+                <td><a class="who" href="#c-${esc(r.c.username)}">${esc(r.c.display)}<small>@${esc(r.c.username)}</small></a></td>
+                <td>${r.tier}</td>
+                <td class="num">${compact(r.c.followers_count)}</td>
+                <td class="num">${r.er != null ? r.er.toFixed(1) + '%' : r.hiddenLikes ? 'likes hidden' : '—'}</td>
+                <td class="num">${r.ppw != null ? r.ppw.toFixed(1) : '—'}</td>
+                <td class="num">${r.collabs.length}</td>
+                ${PUBLIC ? '' : `<td style="white-space:nowrap">${AI('Launches','best for')}</td>`}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <p class="tnote">${n > 8 ? `Scroll inside the table to see all ${n} creators. ` : ''}Engagement = (median likes + median comments) ÷ followers, from each creator's first 50 posts without pinned posts and the 3 newest. Collabs = posts whose caption discloses a partnership, uses a #BrandxCreator tag, or names a brand with promo wording like a discount code.${feats.length ? ' Paid featured creators are not part of this comparison.' : ''}</p>
+      </section>
+
+      <section class="lower" id="get-listed" aria-labelledby="gl">
+        <div class="gl">
+          <span class="freepill">For creators</span>
+          <h2 class="sec" id="gl">Get listed on this list</h2>
+          <p class="gllead">Brands use this page to find creators to work with. There are two ways onto it.</p>
+          <div class="glways">
+            <div class="glway">
+              <h3>Free listing</h3>
+              <p>Submit your profile. Our editors add creators who fit the list's niche and location to the numbered list. It's free, and nobody can pay for a number.</p>
+              <a class="btn primary" href="#">Submit your profile, free</a>
+            </div>
+            <div class="glway">
+              <h3>Featured spot <small>from $15/month</small></h3>
+              <p>A row marked "Featured · Paid placement" at the top, middle or lower in the list, with live stats and your own button, like "Media kit".</p>
+              <a class="btn" href="pricing.html">See featured plans</a>
+            </div>
+          </div>
+          <div class="plans">
+            ${[['bronze','Lower in the list'],['silver','In the middle of the list'],['gold','At the top, above #1']].map(([p, where]) => `
+            <div class="plan p-${p}">
+              <h3>${PLAN_NAME[p]}</h3>
+              <p class="where">${where}</p>
+              <div class="price">$${PLAN_PRICE[p]}<span style="font:500 14px var(--body);color:var(--muted)"> / month</span></div>
+              <ul><li>Labelled featured row with live stats</li><li>Your own button, like "Media kit"</li><li>${{bronze:'1 list', silver:'Up to 3 lists', gold:'Up to 5 lists'}[p]}</li></ul>
+              <a class="btn small${p==='silver'?' primary':''}" href="pricing.html">Choose ${PLAN_NAME[p]}</a>
+            </div>`).join('')}
+          </div>
+          <p class="glfoot">Featured spots sit outside the numbered list, so our editorial picks stay independent. <a href="pricing.html">Compare plans and yearly pricing</a></p>
+        </div>
+      </section>
+
+      <section class="lower method" aria-labelledby="mt">
+        <h2 class="sec" id="mt">How this list is built</h2>
+        <dl>
+          <dt>Data source</dt><dd>Public profile data and the last ${posts} posts of each creator, from Instagram's official API, fetched ${fmtDate(fetched)}.</dd>
+          <dt>Engagement rate</dt><dd>(Median likes + median comments) ÷ followers. We use the first 50 of the last ${posts} posts, leave out pinned posts and the 3 newest posts (still collecting likes), and use the median so one viral post can't inflate it. Posts with hidden likes are left out.</dd>
+          <dt>Reel views</dt><dd>Median views of all Reels in the last ${posts} posts, leaving out Reels from the last 3 days.</dd>
+          <dt>Brand collabs</dt><dd>Instagram's API shares the caption only, not the "Paid partnership" label or tagged accounts. So a post counts as a collab when its caption discloses a partnership (#ad, #sponsored, #gifted, "paid partnership"), uses a "#BrandxCreator" tag, names a partner ("partnered with", "sponsored by", "gifted by"), or names a known brand together with promo wording such as a discount code or "link in bio". ${AI('Each one is read and confirmed before it is counted.','collab checking')}</dd>
+          <dt>Brand names</dt><dd>Brand names and hashtags in those captions, matched against a list of known brands, plus phrases like "partnered with Brand" or "code … on Brand" and any @mentions. The creator's own label (the @handle in their bio) and other creators on this list are left out.</dd>
+          <dt>Contact emails</dt><dd>Shown exactly as the creator lists them in their Instagram bio. Free to use, no sign-up.</dd>
+          <dt>Order</dt><dd>Creators appear in the order our editors chose. Numbers are for easy reference, not a ranking.</dd>
+          <dt>Updates</dt><dd>Numbers refresh regularly; the date at the top shows the last check.</dd>
+        </dl>
+      </section>
+
+      <section class="lower faq" aria-labelledby="fq">
+        <h2 class="sec" id="fq">Questions brands ask</h2>
+        ${faqs.map(([q, a, ph], i) => `<details${i===0?' open':''}><summary>${esc(q)}</summary><p>${ph ? `<span class="ai-tag">AI</span>${AI(esc(a),'FAQ answer')}` : esc(a)}</p></details>`).join('')}
+      </section>
+
+      <section class="lower cl" id="custom-list" aria-labelledby="gm">
+        <h2 class="sec" id="gm">Need a custom creator list?</h2>
+        <p>Tell us what you're promoting and who you want to reach, and a real person on our team will hand-pick creators who fit and email you the list within 2 working days. Free for brands, no account, no card.</p>
+        <ul class="gets">
+          <li>${TICK}<span>Creators matched to your niche, city and budget</span></li>
+          <li>${TICK}<span>Contact emails and the best way to reach each one</span></li>
+          <li>${TICK}<span>Followers, median engagement and Reel views</span></li>
+          <li>${TICK}<span>The brands each creator has already worked with</span></li>
+          <li>${TICK}<span>Typical rates for creators of that size</span></li>
+          <li>${TICK}<span>Help with your brief and outreach, if you want it</span></li>
+        </ul>
+        <form class="mform" id="mform">
+          <div><label for="m-brand">Brand</label><input id="m-brand" required></div>
+          <div><label for="m-email">Work email</label><input id="m-email" type="email" required></div>
+          <div class="full"><label for="m-goal">What are you promoting, and to whom?</label><textarea id="m-goal" rows="3" placeholder="e.g. A new vegan lipstick range for women 18–30 in London"></textarea></div>
+          <div><label for="m-where">Where should creators be based? <small>(optional)</small></label><input id="m-where" placeholder="e.g. London, UK"></div>
+          <div><label for="m-budget">Budget <small>(optional, helps us match)</small></label><input id="m-budget" placeholder="e.g. £2,000–5,000"></div>
+          <div><label for="m-dates">Campaign dates <small>(optional)</small></label><input id="m-dates" placeholder="e.g. March 2027"></div>
+          <div><label for="m-sl">Creators you liked <small>(from your shortlist)</small></label><input id="m-sl" placeholder="Filled in from your shortlist"></div>
+          <div class="full msend"><button class="btn" type="submit">Send my free list</button><small>We'll only email you about this list.</small></div>
+          <p class="thanks full" id="thanks" hidden>Thanks! We'll email your free list within 2 working days. (Mockup: nothing is sent.)</p>
+        </form>
+      </section>
+
+      ${PUBLIC ? '' : `<section class="lower" aria-labelledby="rl">
+        <h2 class="sec" id="rl">Related lists</h2>
+        <div class="related">
+          <a href="#">${AI('Nearby city, same niche','related list')}</a>
+          <a href="#">${AI('Same city, next size up','related list')}</a>
+          <a href="#">${AI('Same city, related niche','related list')}</a>
+        </div>
+      </section>`}
+
+      <section class="lower claim">
+        <p><strong>Featured on this list?</strong> You can claim your profile to update your details, or ask us to remove you. <a href="#">Claim or remove</a></p>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div class="box cta">
+        <h2>Are you a creator?</h2>
+        <p>Get listed here, where brands come to find creators. Free to submit, or take a labelled featured spot.</p>
+        <a class="btn small primary" href="#get-listed">Get listed</a>
+      </div>
+      <div class="stick">
+      <div class="box tocbox">
+        <h2>In this list</h2>
+        <ol class="toc" id="toc">
+          ${seq.map(r => `<li data-u="${esc(r.c.username)}"><b${r.plan ? ' class="fs" title="Featured (paid)"' : ''}>${r.plan ? '★' : r.rank}</b><a href="#c-${esc(r.c.username)}">${esc(r.c.display)}</a></li>`).join('')}
+        </ol>
+      </div>
+      <div class="box" id="slbox">
+        <h2>Your shortlist</h2>
+        <div id="slbody"></div>
+      </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <dialog class="cdlg" id="cdlg" aria-labelledby="cdlg-t">
+    <div class="dhead"><div><h2 id="cdlg-t"></h2><p id="cdlg-s"></p></div><button class="btn small" type="button" id="cdlg-x">Close</button></div>
+    <div class="dbody"><div id="cdlg-b"></div><div class="embeds" id="cdlg-e"></div><div id="cdlg-m"></div></div>
+  </dialog>
+
+  <button class="btn primary slbar" type="button" id="slbar">Download shortlist (0)</button>
+
+  <footer>
+    <span>© ${fetched.getFullYear()} Creatormatchr</span>
+    <nav aria-label="Footer"><a href="#">About</a><a href="pricing.html">Pricing</a><a href="#">Methodology</a><a href="#">Editorial policy</a><a href="#">Claim or remove</a><a href="#">Privacy</a><a href="#">Terms</a></nav>
+  </footer>`;
+
+  /* ---------- creator entries, one renderer per view ---------- */
+  function bits(r){
+    const c = r.c, u = esc(c.username), nm = esc(c.display), plan = r.plan;
+    const initials = esc(c.display.replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).filter(Boolean).map(w => Array.from(w)[0]).join('').slice(0,2).toUpperCase() || firstChar(c.username).toUpperCase());
+    const avatar = c.profile_picture_url
+      ? `<img class="avatar" src="${esc(c.profile_picture_url)}" alt="" loading="lazy" data-i="${initials}">`
+      : `<div class="avatar" aria-hidden="true">${initials}</div>`;
+    const k = r.collabs.length;
+    const er = r.er != null ? r.er.toFixed(1) + '%' : r.hiddenLikes ? 'Hidden' : '—';
+    const rawBio = (c.biography || '').normalize('NFKC').trim();
+    const bioLine = rawBio.split(/\n+/).map(x => x.trim()).filter(Boolean).join(' · ');
+    const em = (rawBio.match(EMAIL_RE) || [''])[0];
+    const top = r.brands.slice(0, 4), more = r.brands.length - top.length;
+    return {
+      u, nm, plan, avatar, k, er,
+      rnum: plan ? '<span class="rnum star" aria-hidden="true">★</span>' : `<span class="rnum" aria-hidden="true">${r.rank}</span>`,
+      h3: `<h3>${plan ? '' : `<span style="position:absolute;left:-9999px">${r.rank}. </span>`}${nm}</h3>`,
+      fbar: plan ? `<div class="fbar"><span class="fbadge">Featured</span><span>Paid placement</span><span class="fpaid"><a href="pricing.html">What's this?</a></span></div>` : '',
+      inactive: r.inactive ? `<span class="chip warn" title="No posts in the last 30 days">Inactive · last post ${shortAgo(r.last).toLowerCase()}</span>` : '',
+      tierChip: `<span class="chip tier">${r.tier} · ${tierRange(r.tier)}</span>`,
+      ig: `<a class="iglink" href="https://www.instagram.com/${u}/" target="_blank" rel="noopener" title="Open @${u} on Instagram">${IG}<span>@${u}</span><span class="arr" aria-hidden="true">↗</span></a>`,
+      actions: `<button class="slpill slbtn" type="button" data-u="${u}" aria-pressed="false" aria-label="Add to shortlist"><span class="st" aria-hidden="true">☆</span><span class="slt">Shortlist</span></button>`,
+      strip: short => `<dl class="strip" aria-label="Stats for ${nm}">
+            <div><dt>Followers</dt><dd>${compact(c.followers_count)}</dd></div>
+            <div><dt>Following</dt><dd>${compact(c.follows_count)}</dd></div>
+            <div><dt title="All posts on the profile">Total posts</dt><dd>${c.media_count != null ? compact(c.media_count) : '—'}</dd></div>
+            <div><dt>${LBL('Eng. rate', tipEr(r))}</dt><dd>${er}</dd></div>
+            <div><dt>${LBL(short ? 'Med. likes' : 'Median likes', tipLikes(r))}</dt><dd>${r.medLikes != null ? compact(r.medLikes) : r.hiddenLikes ? 'Hidden' : '—'}</dd></div>
+            <div><dt title="Median comments">${short ? 'Med. comments' : 'Median comments'}</dt><dd>${r.medCom != null ? compact(r.medCom) : '—'}</dd></div>
+            <div><dt>${LBL('Posts/week', tipPpw(r))}</dt><dd>${r.ppw != null ? (r.ppw >= 10 ? Math.round(r.ppw) : r.ppw.toFixed(1)) : '—'}</dd></div>
+            <div><dt>${LBL('Median Reel views', tipViews(r))}</dt><dd>${r.medViews != null ? compact(r.medViews) : '—'}</dd></div>
+          </dl>`,
+      bio: bioLine ? esc(bioLine) : '',
+      web: c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener nofollow">${esc(siteLabel(c.website))}</a>` : '',
+      email: em ? `<span class="email"><a href="mailto:${esc(em)}">${esc(em)}</a><button class="copy" type="button" data-copy="${esc(em)}">Copy</button></span>` : '',
+      loc: AI('City, Country','location'),
+      best: PUBLIC ? '' : `<span class="chip ai" title="Placeholder: Claude will write this">Product launches</span><span class="chip ai" title="Placeholder: Claude will write this">Gifting campaigns</span><span class="chip ai" title="Placeholder: Claude will write this">UGC videos</span>`,
+      reels: short => r.topReels.length ? `<div class="reels">${r.topReels.map((p, j) => `<button class="reelc" type="button" data-u="${u}" data-j="${j}" title="${compact(p.view_count)} views · posted ${fmtDate(new Date(p.timestamp))}"><span class="play" aria-hidden="true">▶</span><b>${compact(p.view_count)}</b>${short ? '' : ` views<small>${fmtDate(new Date(p.timestamp))}</small>`}</button>`).join('')}</div>` : '',
+      collabs: k ? `<div class="cline"><span><strong>${k}</strong> of last ${r.posts.length} posts</span>
+              ${top.length ? `<span class="bnames">${top.map(b => `<button class="blink" type="button" data-u="${u}" data-b="${esc(b.name)}" title="${pl(b.count, 'post')} with ${esc(b.name)}">${esc(b.name)}</button>`).join('<span class="sep">,&nbsp;</span>')}${more > 0 ? `<button class="blink bmore" type="button" data-u="${u}" data-b="*" title="See all ${r.brands.length} brands">+${more}</button>` : ''}</span>` : ''}
+              <button class="vbtn cbtn" type="button" data-u="${u}">View ${k === 1 ? 'the post' : 'all ' + k + ' posts'}</button></div>`
+        : ''
+    };
+  }
+
+  function compactEntry(r){
+    const b = bits(r);
+    return `<li class="node cnode${b.plan ? ' feat f-' + b.plan : ''}" id="c-${b.u}" data-u="${b.u}">
+      ${b.fbar}
+      <div class="chead">
+        <div class="cid">${b.rnum}${b.avatar}<div class="ename">${b.h3}
+          <div class="handle">${b.ig}${b.tierChip}${b.loc ? `<span>${b.loc}</span>` : ''}${b.inactive}</div></div></div>
+        <div class="eact">${b.actions}</div>
+      </div>
+      ${b.strip(true)}
+      ${kvCells([
+        [['Bio', b.bio]],
+        [['Bio website', b.web], ['Email', b.email]],
+        [['Best for', b.best], ['Top Viewed Recent Reels', b.reels(true)]],
+        [['Brand collabs', b.collabs]]
+      ])}
+    </li>`;
+  }
+
+  /* rows of [label, html] pairs; empty values are dropped, so a key never shows without data */
+  function kvCells(rowsIn){
+    const out = rowsIn.map(row => row.filter(([, v]) => v)).filter(row => row.length);
+    if (!out.length) return '';
+    return `<dl class="ckv">${out.map((row, i) => row.map(([k, v]) => `<div class="${row.length === 1 ? 'full' : 'half'}${i === 0 ? ' r0' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`).join('')).join('')}</dl>`;
+  }
+  const kvPairs = list => list.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+
+  function rowEntry(r, fold){
+    const b = bits(r);
+    const lower = kvPairs([['Location', b.loc], ['Best for', b.best], ['Top Viewed Recent Reels', b.reels(false)], ['Brand collabs', b.collabs]]);
+    const upper = kvPairs([['Bio', b.bio], ['Bio website', b.web], ['Email', b.email]]);
+    fold = fold && !!lower;
+    return `<li class="node${b.plan ? ' feat f-' + b.plan : ''}" id="c-${b.u}" data-u="${b.u}">
+      ${b.fbar}
+      <div class="nrow">
+        <div class="nleft">${b.rnum}${b.avatar}</div>
+        <div class="nmain">
+          <div class="ntop">
+            <div class="ename">${b.h3}
+              <div class="handle">${b.ig}${b.tierChip}${b.inactive}</div>
+            </div>
+            <div class="eact">${b.actions}</div>
+          </div>
+          ${b.strip(false)}
+          ${upper || (!fold && lower) ? `<dl class="kv">${upper}${fold ? '' : lower}</dl>` : ''}
+          ${fold ? `<div class="rest" id="rest-${b.u}" inert><dl class="kv kv2">${lower}</dl></div>
+          <button class="expand" type="button" aria-expanded="false" aria-controls="rest-${b.u}">
+            <span class="exl">Show full profile</span>
+            <span class="exs">${[r.topReels.length ? 'Top Reels' : '', b.k ? pl(b.k, 'brand collab') : '', r.brands.length ? pl(r.brands.length, 'brand') : ''].filter(Boolean).join(' · ')}</span>${CHEV}
+          </button>` : ''}
+        </div>
+      </div>
+    </li>`;
+  }
+
+  const entry = r => view === 'compact' ? compactEntry(r) : rowEntry(r, view === 'fold');
+
+  /* ---------- interactions ---------- */
+  const byU = Object.fromEntries(everyone.map(r => [r.c.username, r]));
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+
+  // avatars: if Instagram's picture link has expired, show initials
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img.tagName !== 'IMG' || !img.dataset.i) return;
+    const d = document.createElement('div'); d.className = img.className; d.textContent = img.dataset.i; img.replaceWith(d);
+  }, true);
+
+  function drawNodes(){
+    $('#nodes').innerHTML = seq.map(entry).join('');
+    $('#expAll').hidden = view !== 'fold';
+    drawSl(); applyFilter(); syncAll();
+  }
+  function setView(v){
+    if (!VIEWS[v] || v === view) return;
+    view = v;
+    if (QA) try { localStorage.setItem(VIEWKEY, v); } catch(e){}
+    hideTip(); drawNodes();
+  }
+  $$('#viewSel').forEach(s => s.addEventListener('change', () => setView(s.value)));
+  $('#aiToggle')?.addEventListener('change', e => document.body.classList.toggle('clean', !e.target.checked));
+
+  // collapsible view
+  function setOpen(node, open){
+    const rest = node.querySelector('.rest'), btn = node.querySelector('.expand');
+    if (!rest) return;
+    node.classList.toggle('open', open);
+    rest.inert = !open;
+    btn.setAttribute('aria-expanded', open);
+    btn.querySelector('.exl').textContent = open ? 'Show less' : 'Show full profile';
+  }
+  function syncAll(){ if (view === 'fold') $('#expAll').textContent = $$('.node').every(n => n.classList.contains('open')) ? 'Collapse all profiles' : 'Expand all profiles'; }
+  $('#expAll').addEventListener('click', () => { const open = !$$('.node').every(n => n.classList.contains('open')); $$('.node').forEach(n => setOpen(n, open)); syncAll(); });
+
+  // copy email
+  function copyText(text, btn){
+    const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(done, () => fallback());
+    fallback();
+    function fallback(){ const t = Object.assign(document.createElement('textarea'), {value:text}); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); done(); } catch(e){} t.remove(); }
+  }
+
+  // posts pop-up: collab posts with their brands on top, or the top Reels
+  const dlg = $('#cdlg'), PAGE = 6;
+  let pending = [], dstate = null;
+  $('#cdlg-x').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { $('#cdlg-e').innerHTML = ''; $('#cdlg-b').innerHTML = ''; $('#cdlg-m').innerHTML = ''; pending = []; dstate = null; });
+  function loadEmbedJs(){
+    if (window.instgrm) return window.instgrm.Embeds.process();
+    if (document.getElementById('igjs')) return;
+    const sc = Object.assign(document.createElement('script'), {id:'igjs', async:true, src:'https://www.instagram.com/embed.js'});
+    sc.onload = () => window.instgrm && window.instgrm.Embeds.process();
+    document.body.appendChild(sc);
+  }
+  function postCard(x){
+    const {p, brands} = x;
+    const bitsTxt = [fmtDate(new Date(p.timestamp)), p.view_count != null ? compact(p.view_count) + ' views' : '', x.collab ? esc(whyOf(x)) : ''].filter(Boolean).join(' · ');
+    const link = p.permalink ? p.permalink.split('?')[0] : '';
+    const body = link
+      ? `<blockquote class="instagram-media" data-instgrm-permalink="${esc(link)}?utm_source=ig_embed" data-instgrm-version="14"><a href="${esc(link)}" target="_blank" rel="noopener">View this post on Instagram</a></blockquote>`
+      : `<div class="ph">Instagram post appears here with live data<br>(demo posts have no link)</div>`;
+    return `<div class="post">${body}<div class="pmeta"><span>${brands && brands.length ? `<b>${esc(brands.join(', '))}</b> · ` : ''}${bitsTxt}</span>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">Open on Instagram ↗</a>` : ''}</div></div>`;
+  }
+  function showNext(){
+    const batch = pending.splice(0, PAGE);
+    $('#cdlg-e').insertAdjacentHTML('beforeend', batch.map(postCard).join(''));
+    $('#cdlg-m').innerHTML = pending.length ? `<button class="btn small loadmore" id="cdlg-more" type="button">Show ${Math.min(PAGE, pending.length)} more of ${pending.length}</button>` : '';
+    if (batch.some(x => x.p.permalink)) loadEmbedJs();
+  }
+  function showPosts(list){
+    pending = list.slice(); $('#cdlg-e').innerHTML = ''; showNext();
+  }
+  function drawBrandFilter(){
+    const r = dstate.r, sel = dstate.brand;
+    const chip = (key, label, count, cls = '') => `<button class="bchip${cls}" type="button" data-b="${esc(key)}" aria-pressed="${sel === key}">${esc(label)} <small>${count}</small></button>`;
+    $('#cdlg-b').innerHTML = `<div class="bsec">
+      <h3>Brands in these posts <span>${pl(r.brands.length, 'brand')} · tap one to see its posts</span></h3>
+      <div class="bchips">${chip('', 'All collab posts', r.collabs.length)}${r.brands.map(b => chip(b.name, b.name, b.count)).join('')}${r.unnamed ? chip('__none', 'No brand named', r.unnamed, ' unnamed') : ''}</div>
+      <p class="bnote">Found in the captions: brand names and hashtags, "#BrandxCreator" tags, phrases like "partnered with" or "code … on", and @mentions. Instagram's "Paid partnership" label isn't available, so a few collabs may be missed.</p>
+    </div>`;
+    const list = sel === '' ? r.items : sel === '__none' ? r.items.filter(x => !x.brands.length) : r.items.filter(x => x.brands.includes(sel));
+    $('#cdlg-s').textContent = sel === '' ? `${pl(r.collabs.length, 'post')} of the last ${r.posts.length} disclose a partnership, newest first.`
+      : sel === '__none' ? `${pl(list.length, 'collab post')} where the caption doesn't name a brand.`
+      : `${pl(list.length, 'post')} with ${sel}, newest first.`;
+    showPosts(list);
+  }
+  function openCollabs(r, brand){
+    dstate = {r, brand: brand || ''};
+    $('#cdlg-t').textContent = `Brand collabs by ${r.c.display}`;
+    drawBrandFilter(); dlg.showModal(); $('.dbody').scrollTop = 0;
+  }
+  function openReels(r, j){
+    dstate = null; $('#cdlg-b').innerHTML = '';
+    $('#cdlg-t').textContent = `Top viewed recent Reels by ${r.c.display}`;
+    $('#cdlg-s').textContent = `The ${pl(r.topReels.length, 'most-viewed Reel')} in the last ${r.posts.length} posts.`;
+    showPosts([r.topReels[j], ...r.topReels.filter((_, x) => x !== j)].map(p => ({p, brands:[], collab:false})));
+    dlg.showModal(); $('.dbody').scrollTop = 0;
+  }
+
+  // ⓘ explanations
+  const tip = $('#tip');
+  let tipBtn = null;
+  function hideTip(){ tip.hidden = true; if (tipBtn) tipBtn.setAttribute('aria-expanded', 'false'); tipBtn = null; }
+  function showTip(b, toggle){
+    if (tipBtn === b){ if (toggle) hideTip(); return; }
+    hideTip(); tipBtn = b; b.setAttribute('aria-expanded', 'true');
+    tip.textContent = b.dataset.tip; tip.hidden = false;
+    const rc = b.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(rc.left + window.scrollX - w / 2 + 8, document.documentElement.clientWidth - w - 8)) + 'px';
+    tip.style.top = (rc.bottom + window.scrollY + 8) + 'px';
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+  window.addEventListener('resize', hideTip);
+  window.addEventListener('scroll', () => { if (tipBtn && !tipBtn.matches(':hover, :focus-visible')) hideTip(); }, {passive: true});
+  // hover (mouse) and focus (keyboard) show the explanation; tap toggles it on touch screens
+  const canHover = matchMedia('(hover: hover)').matches;
+  document.addEventListener('mouseover', e => { if (!canHover) return; const b = e.target.closest && e.target.closest('.info'); if (b) showTip(b); });
+  document.addEventListener('mouseout', e => { const b = e.target.closest && e.target.closest('.info'); if (b && b === tipBtn && !b.contains(e.relatedTarget)) hideTip(); });
+  document.addEventListener('focusin', e => { const b = e.target; if (b.classList && b.classList.contains('info') && (canHover || b.matches(':focus-visible'))) showTip(b); });
+  document.addEventListener('focusout', e => { if (e.target === tipBtn) hideTip(); });
+
+  // one click handler for everything inside the list (entries are redrawn when the view changes)
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (tipBtn && !(t && t.classList.contains('info')) && !tip.contains(e.target)) hideTip();
+    if (!t) return;
+    if (t.classList.contains('info')) return canHover ? showTip(t) : showTip(t, true);
+    if (t.classList.contains('slbtn')){ const u = t.dataset.u; sl = sl.includes(u) ? sl.filter(x => x !== u) : [...sl, u]; return saveSl(); }
+    if (t.classList.contains('cbtn')) return openCollabs(byU[t.dataset.u], '');
+    if (t.classList.contains('blink')) return openCollabs(byU[t.dataset.u], t.dataset.b === '*' ? '' : t.dataset.b);
+    if (t.classList.contains('bchip') && dstate){ dstate.brand = t.dataset.b; return drawBrandFilter(); }
+    if (t.id === 'cdlg-more') return showNext();
+    if (t.classList.contains('reelc')) return openReels(byU[t.dataset.u], +t.dataset.j);
+    if (t.classList.contains('copy')) return copyText(t.dataset.copy, t);
+    if (t.classList.contains('expand')){
+      const node = t.closest('.node'), open = !node.classList.contains('open');
+      setOpen(node, open);
+      if (!open && node.getBoundingClientRect().top < 0) node.scrollIntoView({block: 'start'});
+      return syncAll();
+    }
+    if (t.dataset.rm){ sl = sl.filter(x => x !== t.dataset.rm); return saveSl(); }
+    if (t.id === 'csv' || t.id === 'slbar') return sl.length && downloadCsv();
+    if (t.id === 'saveHtml') return saveHtml();
+    const href = t.getAttribute('href') || '';
+    if (href.startsWith('#c-')){ const nd = document.getElementById(href.slice(1)); if (nd){ setOpen(nd, true); syncAll(); } }
+  });
+
+  // filters + search (paid rows filter too)
+  let tierSel = 'all';
+  function applyFilter(){
+    const q = $('#q').value.trim().toLowerCase();
+    let shown = 0;
+    everyone.forEach(r => {
+      const ok = (tierSel === 'all' || r.tier === tierSel) &&
+        (!q || r.c.username.toLowerCase().includes(q) || r.c.display.toLowerCase().includes(q));
+      $$(`[data-u="${CSS.escape(r.c.username)}"]`).forEach(el => { if (el.matches('tr, li')) el.hidden = !ok; });
+      if (ok) shown++;
+    });
+    $('#nomatch').hidden = shown > 0;
+    $('#lbcount').textContent = shown === everyone.length
+      ? `${pl(everyone.length, 'profile')}${feats.length ? `, including ${feats.length} featured` : ''}`
+      : `Showing ${shown} of ${everyone.length} profiles`;
+    const w = $('.tablewrap');
+    w.classList.toggle('scrolls', w.scrollHeight > w.clientHeight + 2 && w.scrollTop + w.clientHeight < w.scrollHeight - 2);
+  }
+  $('.tablewrap').addEventListener('scroll', () => { const w = $('.tablewrap'); w.classList.toggle('scrolls', w.scrollTop + w.clientHeight < w.scrollHeight - 2); });
+  $$('.fchip').forEach(b => b.addEventListener('click', () => {
+    tierSel = b.dataset.tier; $$('.fchip').forEach(x => x.setAttribute('aria-pressed', x === b)); applyFilter();
+  }));
+  $('#q').addEventListener('input', applyFilter);
+
+  // table sorting (the list itself keeps its order)
+  $$('th button').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k, dir = b.dataset.dir === 'desc' ? 'asc' : (b.dataset.dir === 'asc' ? 'desc' : (k === 'rank' ? 'asc' : 'desc'));
+    $$('th button').forEach(x => x.removeAttribute('data-dir')); b.dataset.dir = dir;
+    const tb = $('#tbl tbody');
+    [...tb.rows].sort((a,c) => (parseFloat(a.dataset[k]) - parseFloat(c.dataset[k])) * (dir === 'asc' ? 1 : -1)).forEach(tr => tb.appendChild(tr));
+    $('.tablewrap').scrollTop = 0; applyFilter();
+  }));
+
+  // shortlist
+  let sl = []; try { sl = JSON.parse(localStorage.getItem(SL)) || []; } catch(e){}
+  sl = sl.filter(u => byU[u]);
+  function saveSl(){ try { localStorage.setItem(SL, JSON.stringify(sl)); } catch(e){} drawSl(); }
+  function drawSl(){
+    $$('.slbtn').forEach(b => { const on = sl.includes(b.dataset.u); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Remove from shortlist' : 'Add to shortlist');
+      b.innerHTML = `<span class="st" aria-hidden="true">${on ? '★' : '☆'}</span><span class="slt">${on ? 'Shortlisted' : 'Shortlist'}</span>`; });
+    $('#slbar').textContent = `Download shortlist (${sl.length})`;
+    $('#slbar').disabled = !sl.length;
+    $('#m-sl').value = sl.map(u => '@' + u).join(', ');
+    $('#slbody').innerHTML = sl.length
+      ? `<ul class="sl-list">${sl.map(u => `<li><a href="#c-${esc(u)}">@${esc(u)}</a><button type="button" data-rm="${esc(u)}">Remove</button></li>`).join('')}</ul>
+         <div class="sl-actions"><button class="btn primary small" type="button" id="csv">Download as CSV</button></div>`
+      : `<p class="sl-empty">Add creators to compare them and download them as a CSV.</p>`;
+  }
+  function downloadCsv(){
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };   // no spreadsheet formulas from Instagram text
+    const head = ['username','name','followers','total_posts','engagement_rate_pct','posts_per_week','median_reel_views','collab_posts','brands','email','bio_website','profile_url'];
+    const lines = sl.map(u => { const r = byU[u], em = ((r.c.biography || '').match(EMAIL_RE) || [''])[0];
+      return [u, r.c.display, r.c.followers_count || '', r.c.media_count ?? '', r.er != null ? r.er.toFixed(2) : '', r.ppw != null ? r.ppw.toFixed(1) : '', r.medViews != null ? Math.round(r.medViews) : '', r.collabs.length, r.brands.map(b => b.name).join('; '), em, r.c.website || '', `https://www.instagram.com/${u}/`]; });
+    const csv = [head, ...lines].map(l => l.map(cell).join(',')).join('\n');
+    download(new Blob([csv], {type:'text/csv'}), 'creatormatchr-shortlist.csv');
+  }
+  function download(blob, name){
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /* Save as HTML: one public-ready file with the data inside. No QA bar, no pink placeholders, keeps the view picker. */
+  function saveHtml(){
+    const keep = new Set(everyone.flatMap(r => r.collabs.map(p => p.id)));
+    const slim = c => ({...c, media: (c.media || []).map(m => ({...m, caption: keep.has(m.id) ? m.caption : ''}))});
+    const pub = {title, fetchedAt: data.fetchedAt, postsPerCreator: posts, creators: data.creators.map(slim), featured: (data.featured || []).map(slim)};
+    const json = JSON.stringify({mode:'public', view, data: pub}).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, ch => ch === '\u2028' ? '\\u2028' : '\\u2029');
+    const css = document.querySelector('head style').textContent;
+    const js = document.getElementById('app-js').textContent;
+    const fonts = [...document.querySelectorAll('head link')].map(l => l.outerHTML).join('\n');
+    const S = 'script';
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · Creatormatchr</title>
+<meta name="description" content="${esc(desc)}">
+${fonts}
+<style>${css}</style>
+</head>
+<body>
+<div id="app"></div>
+<${S}>window.__CM = ${json};</${S}>
+<${S} id="app-js">${js}</${S}>
+</body>
+</html>
+`;
+    download(new Blob([html], {type:'text/html'}), slug(title) + '.html');
+    const b = $('#saveHtml'); b.textContent = 'Saved ✓'; setTimeout(() => b.textContent = 'Save as HTML', 1800);
+  }
+
+  $('#mform').addEventListener('submit', e => { e.preventDefault(); $('#thanks').hidden = false; });
+  drawNodes();
+}
+</script>
+</body>
+</html>
