@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creatormatchr · List builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F8FA; --surface:#FFFFFF; --ink:#19172B; --muted:#5E6175; --rule:#E3E5EC;
+    --marigold:#F5B700; --marigold-deep:#C99200; --ok:#1E8E5A; --bad:#C2352B;
+    --display:'Bricolage Grotesque', system-ui, sans-serif; --body:'Instrument Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
+  a{color:inherit}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--rule);background:var(--surface)}
+  .logo{font:800 22px/1 var(--display);letter-spacing:-.02em;text-decoration:none}
+  .logo span{background:var(--marigold);padding:0 4px;border-radius:4px}
+  .bar small{color:var(--muted)}
+  main{max-width:1120px;margin:0 auto;padding:40px 32px 64px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px}
+  h1{font:800 clamp(32px,4vw,46px)/1.05 var(--display);letter-spacing:-.03em;margin:0 0 10px}
+  .lede{color:var(--muted);max-width:56ch;margin:0 0 28px}
+  form{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:28px}
+  .field{margin-bottom:20px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  .hint{display:block;color:var(--muted);font-size:13.5px;margin-top:6px}
+  input,textarea,select{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:11px 12px}
+  textarea{min-height:180px;resize:vertical;line-height:1.5}
+  input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .token{display:flex;gap:8px}
+  .token input{flex:1}
+  .btn{font:600 15px/1 var(--body);border-radius:999px;padding:13px 20px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--marigold);border-color:var(--marigold-deep)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .note{font-size:13.5px;color:var(--muted);border-left:3px solid var(--marigold);padding:2px 0 2px 12px;margin-top:22px}
+  aside h2{font:700 22px/1.2 var(--display);margin:6px 0 12px}
+  .count{color:var(--muted);font-size:14px;margin-bottom:12px}
+  ol.log{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--rule);border-radius:14px;max-height:560px;overflow:auto}
+  ol.log li{display:flex;gap:12px;align-items:baseline;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14.5px}
+  ol.log li:last-child{border-bottom:0}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--rule);transform:translateY(-1px)}
+  .dot.ok{background:var(--ok)} .dot.bad{background:var(--bad)} .dot.run{background:var(--marigold)} .dot.wait{background:#9AA3AE}
+  .resume{margin-top:16px;padding:14px 16px;border:1px solid #F1DD95;background:#FFF4CC;border-radius:12px}
+  .resume p{margin:0 0 10px;font-size:14.5px}
+  .resume .actions{margin-top:0}
+  .log .who{font-weight:600} .log .what{color:var(--muted)}
+  .empty{padding:28px 16px;color:var(--muted);text-align:center}
+  .saved{margin-top:16px;padding:14px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+  .saved p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+  .saved p b{color:var(--ink)}
+  .views{display:flex;flex-direction:column;gap:8px}
+  .views .btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-decoration:none}
+  .views .btn small{font-weight:500;opacity:.7}
+  .err{color:var(--bad);font-weight:600;margin-top:12px}
+  .warn{color:#8A5A00;background:#FFF4CC;border:1px solid #F1DD95;border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px;margin-top:12px}
+  .warn:empty{display:none}
+  .hint.bad{color:#8A5A00;font-weight:600}
+  fieldset{border:1px solid var(--rule);border-radius:12px;padding:16px 18px 4px;margin:0 0 20px}
+  legend{font-weight:700;padding:0 6px}
+  .feat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .feat3 textarea{min-height:84px}
+  .tier{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+  .t-gold{background:#D4A017}.t-silver{background:#9AA3AE}.t-bronze{background:#B8733A}
+  .place{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+  .dot.feat{background:#D4A017}
+  @media (max-width:880px){main{grid-template-columns:1fr;padding:28px 18px}.row,.feat3{grid-template-columns:1fr}.bar{padding:16px 18px}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="#">creator<span>matchr</span></a>
+  <small>Internal list builder (mockup)</small>
+</header>
+
+<main>
+  <section>
+    <h1>Build a list page</h1>
+    <p class="lede">Write the page title, paste the creators in the order you want them shown, and the page opens in a new tab as it's built from their Instagram data. Text that Claude will write later appears as pink placeholders.</p>
+
+    <form id="f" autocomplete="off">
+      <div class="field">
+        <label for="token">Meta access token</label>
+        <div class="token">
+          <input id="token" type="password" placeholder="EAA…" spellcheck="false">
+          <button class="btn" type="button" id="showTok" aria-pressed="false">Show</button>
+        </div>
+        <span class="hint">Used only in this browser tab to call graph.facebook.com. It is not saved anywhere.</span>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="igid">Your Instagram business account ID</label>
+          <input id="igid" value="17841409006396077" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="posts">Posts per creator</label>
+          <select id="posts"><option value="50">50</option><option value="100" selected>100</option></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Page title</label>
+        <input id="name" placeholder="Top 20 Sports Influencers on Instagram in 2026">
+        <span class="hint" id="thint">Shown exactly as you write it, as the page's main heading and browser tab title.</span>
+      </div>
+
+      <div class="field">
+        <label for="users">Usernames</label>
+        <textarea id="users" placeholder="one per line, or separated by commas&#10;@creator_one&#10;creator.two&#10;https://www.instagram.com/creator_three/"></textarea>
+        <span class="hint" id="uhint">They appear on the page in this exact order. @ signs and profile links are fine.</span>
+      </div>
+
+      <fieldset>
+        <legend>Featured creators (paid)</legend>
+        <p class="place" id="place">Shown with a "Featured" label, outside the numbered list. Spotlight goes above #1, Featured in the middle, Boost further down.</p>
+        <div class="feat3">
+          <div class="field"><label for="f-gold"><span class="tier t-gold"></span>Spotlight · top</label><textarea id="f-gold" placeholder="username"></textarea></div>
+          <div class="field"><label for="f-silver"><span class="tier t-silver"></span>Featured · middle</label><textarea id="f-silver" placeholder="username"></textarea></div>
+          <div class="field"><label for="f-bronze"><span class="tier t-bronze"></span>Boost · lower</label><textarea id="f-bronze" placeholder="username"></textarea></div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button class="btn primary" type="submit" id="go">Create page</button>
+        <button class="btn" type="button" id="demo">Preview with demo data</button>
+      </div>
+      <div class="resume" id="resume" hidden>
+        <p id="resumeInfo"></p>
+        <div class="actions"><button class="btn primary" type="button" id="resumeBtn">Resume</button><button class="btn" type="button" id="discardBtn">Discard</button></div>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <p class="warn" id="warn" role="status"></p>
+      <p class="note">The list page opens in a new tab and fills in when the fetch is done; keep this tab open meanwhile. Usually one API call per creator, about every 1.5 seconds, so 20 creators take around 30–60 seconds. If Meta asks us to slow down, the builder waits and carries on by itself (it can take longer, but it doesn't stop). Progress is saved after every creator, so a paused or interrupted run can be resumed. Personal (non-business) accounts can't be fetched and are skipped. Choose the page view and save it as HTML from the black bar on the list page.</p>
+    </form>
+  </section>
+
+  <aside aria-live="polite">
+    <h2>Progress</h2>
+    <p class="count" id="count">Nothing fetched yet.</p>
+    <ol class="log" id="log"><li class="empty">Each creator appears here as it's fetched.</li></ol>
+    <div class="saved" id="saved" hidden>
+      <p id="savedInfo"></p>
+      <div class="views">
+        <a class="btn primary" href="list.html" target="_blank" rel="noopener">Open the list page <small>new tab</small></a>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const API = 'v27.0';
+const STORE = 'creatormatchr_list_v1', PROG = 'creatormatchr_progress_v1';
+
+$('showTok').onclick = () => {
+  const t = $('token'), show = t.type === 'password';
+  t.type = show ? 'text' : 'password';
+  $('showTok').textContent = show ? 'Hide' : 'Show';
+  $('showTok').setAttribute('aria-pressed', show);
+};
+
+function parseUsers(raw){
+  const out = [];
+  raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean).forEach(s => {
+    const m = s.match(/instagram\.com\/([^/?#\s]+)/i);
+    let u = (m ? m[1] : s).replace(/^@/, '').toLowerCase();
+    if (/^[a-z0-9._]{1,30}$/.test(u) && !out.includes(u)) out.push(u);
+  });
+  return out;
+}
+const PLANS = ['gold','silver','bronze'];
+function featured(){
+  const main = parseUsers($('users').value), seen = new Set(), out = [];
+  PLANS.forEach(plan => parseUsers($('f-' + plan).value).forEach(u => {
+    if (!seen.has(u)){ seen.add(u); out.push({username:u, plan}); }
+  }));
+  return {list: out, editorial: main.filter(u => !seen.has(u))};
+}
+/* the first 1–3 digit number in the title is the list size ("Top 20 …"); years are ignored */
+const titleNum = t => +((t.match(/\b\d{1,3}\b/) || [])[0] || 0);
+/* same rule the list page uses */
+function slots(n){ return {gold:0, silver:Math.max(1, Math.ceil(n/2)), bronze: n <= 4 ? n : Math.ceil(n*0.8)}; }
+function refreshHints(){
+  const {list, editorial} = featured(), n = editorial.length, sl = slots(n);
+  $('uhint').textContent = n ? `${n} creator${n>1?'s':''} found. They appear on the page in this exact order.` : 'They appear on the page in this exact order. @ signs and profile links are fine.';
+  const dup = parseUsers($('users').value).length - n;
+  $('place').textContent = n
+    ? `With ${n} creators: Spotlight shows above #1, Featured after #${sl.silver}, Boost after #${sl.bronze}.${list.length ? ` ${list.length} featured.` : ''}${dup ? ` ${dup} featured username${dup>1?'s are':' is'} also in the main list and will only show as featured.` : ''}`
+    : 'Shown with a "Featured" label, outside the numbered list. Spotlight goes above #1, Featured in the middle, Boost further down.';
+  const t = $('name').value.trim(), tn = titleNum(t);
+  const bad = tn && n && tn !== n;
+  $('thint').classList.toggle('bad', !!bad);
+  $('thint').textContent = bad
+    ? `Your title says ${tn}, but you've added ${n} creator${n>1?'s':''} to the numbered list (featured ones don't count).`
+    : 'Shown exactly as you write it, as the page\'s main heading and browser tab title.';
+}
+['name','users','f-gold','f-silver','f-bronze'].forEach(id => $(id).addEventListener('input', refreshHints));
+
+function logLine(user, state, text){
+  const log = $('log');
+  if (log.querySelector('.empty')) log.innerHTML = '';
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="dot ${state || 'run'}"></span><span><span class="who"></span> <span class="what"></span></span>`;
+  li.querySelector('.who').textContent = '@' + user;
+  li.querySelector('.what').textContent = text || 'fetching…';
+  log.appendChild(li); li.scrollIntoView({block:'nearest'});
+  return (state, text) => { li.querySelector('.dot').className = 'dot ' + state; li.querySelector('.what').textContent = text; };
+}
+
+/* ---------- fetching that adapts instead of stopping ----------
+   - Meta says "slow down" (rate limit) → wait and retry the same creator: Meta's own estimate when it sends one,
+     otherwise 1, 2, 4, 8, then 15 minutes. If the wait would pass 30 minutes, pause; Resume continues later.
+   - Each request gets 30 seconds; a timeout or network error is retried once, then the creator is skipped.
+   - When the browser can read Meta's usage headers, the gap between creators grows as usage climbs.
+   - Progress is saved after every creator, so Resume never re-fetches creators already done.
+   - An expired token stops the run (waiting can't fix it); paste a new token and press Resume. */
+const MEDIA_FULL = 'id,caption,like_count,comments_count,view_count,timestamp,permalink,media_type';
+const MEDIA_LITE = 'id,caption,view_count,timestamp,permalink,media_type';   // posts 51–100: likes/comments aren't used for them
+const JOB = 'creatormatchr_job_v1';
+const TIMEOUT = 30000, BACKOFF = [1, 2, 4, 8, 15], MAX_WAIT_MIN = 30;
+const RATE_CODES = [4, 17, 32, 613, 80001, 80002, 80006];
+const MAYBE_COLLAB = /#|@|code|coupon|discount|% ?off|link (?:is )?in (?:my )?bio|shop|available|buy|order|giveaway|partner|collab|sponsor|gift|sent|thank/i;
+const slim = c => ({...c, media: (c.media || []).map(m => ({...m, caption: m.caption && MAYBE_COLLAB.test(m.caption) ? m.caption : ''}))});
+
+/* sleep that keeps time in a background tab: Chrome slows timers in hidden tabs, but not in a worker */
+const workerSleep = (() => {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['onmessage = e => setTimeout(() => postMessage(e.data.id), e.data.ms);'], {type:'text/javascript'})));
+    const waiting = new Map(); let n = 0;
+    w.onmessage = e => { const f = waiting.get(e.data); waiting.delete(e.data); if (f) f(); };
+    return ms => new Promise(r => { const id = ++n; waiting.set(id, r); w.postMessage({id, ms}); });
+  } catch(e){ return null; }
+})();
+const sleep = ms => Promise.race([
+  new Promise(r => setTimeout(r, ms + (workerSleep ? 2000 : 0))),   // fallback in case the worker isn't allowed
+  ...(workerSleep ? [workerSleep(ms)] : [])
+]);
+
+/* Meta's usage headers, as % of the limit. Browsers can read them only if Meta exposes them (CORS); otherwise null. */
+let usage = null;
+function readUsage(h){
+  let pct = null, eta = 0;
+  const take = x => { if (!x) return; pct = Math.max(pct ?? 0, +x.call_count || 0, +x.total_cputime || 0, +x.total_time || 0); eta = Math.max(eta, +x.estimated_time_to_regain_access || 0); };
+  try { take(JSON.parse(h.get('x-app-usage') || 'null')); } catch(e){}
+  try { const b = JSON.parse(h.get('x-business-use-case-usage') || 'null'); if (b) Object.values(b).flat().forEach(take); } catch(e){}
+  return {pct, eta};
+}
+const gapFor = pct => pct == null || pct < 50 ? 1500 : pct < 70 ? 4000 : pct < 85 ? 10000 : pct < 95 ? 30000 : 60000;
+
+async function bdRequest(user, igid, token, mediaPart){
+  const fields = `business_discovery.username(${user}){id,username,name,biography,followers_count,follows_count,media_count,profile_picture_url,website,${mediaPart}}`;
+  const url = `https://graph.facebook.com/${API}/${igid}?fields=${encodeURIComponent(fields)}&access_token=${encodeURIComponent(token)}`;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT);
+  try {
+    const res = await fetch(url, {signal: ctl.signal});
+    const u = readUsage(res.headers);
+    if (u.pct != null) usage = u.pct;
+    const data = await res.json().catch(() => ({}));
+    if (data.error) data.error.eta = u.eta;
+    return data;
+  } catch(e){
+    return {error: e.name === 'AbortError' ? {code:'timeout', message:'No answer from Meta in 30 seconds'} : {code:'network', message:'Network error'}};
+  } finally { clearTimeout(timer); }
+}
+function classify(err){
+  const c = err.code, sub = err.error_subcode, msg = err.message || '';
+  if (c === 'timeout' || c === 'network') return {kind:'retry', msg};
+  if (c === 190) return {kind:'fatal', msg:'The access token is invalid or expired. Paste a fresh token, then press Resume.'};
+  if (RATE_CODES.includes(c) || /rate limit|too many calls|request limit/i.test(msg)) return {kind:'wait', eta: err.eta || 0, msg};
+  if (c === 2) return {kind:'retry', msg:'Meta had a temporary problem'};
+  if (c === 110 || sub === 2207013) return {kind:'skip', msg:'not found, or not a business/creator account'};
+  return {kind:'skip', msg: msg || 'unknown error'};
+}
+const tooBig = err => err && (/reduce the amount of data/i.test(err.message || '') || err.code === 1);
+
+/* One call for up to 100 posts. If Meta says it's too much data, 50 full posts + the next 50 with fewer fields. */
+async function fetchOnce(user, st){
+  const {igid, n} = st, token = st.token;
+  st.calls++;
+  let data = await bdRequest(user, igid, token, `media.limit(${n}){${MEDIA_FULL}}`);
+  if (data.error && n > 50 && tooBig(data.error)){
+    st.calls++;
+    data = await bdRequest(user, igid, token, `media.limit(50){${MEDIA_FULL}}`);
+    const after = !data.error && data.business_discovery?.media?.paging?.cursors?.after;
+    if (after){
+      await sleep(800); st.calls++;
+      const more = await bdRequest(user, igid, token, `media.after(${after}).limit(${n - 50}){${MEDIA_LITE}}`);
+      if (!more.error && more.business_discovery?.media?.data) data.business_discovery.media.data.push(...more.business_discovery.media.data);
+    }
+  }
+  if (data.error) return {error: data.error};
+  const bd = data.business_discovery;
+  if (!bd) return {error: {code:'none', message:'no data returned'}};
+  return {creator: {...bd, media: (bd.media && bd.media.data) || []}};
+}
+
+/* Progress goes to localStorage, where the list tab opened by "Create page" reads it. */
+let prog = null;
+function progress(extra){ if (!prog) return; Object.assign(prog, extra || {}); try { localStorage.setItem(PROG, JSON.stringify({...prog, usage, at: Date.now()})); } catch(e){} }
+const fmtWait = ms => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const countLine = st => `${st.creators.length + st.featured.length} fetched · ${st.failed.length} skipped · ${st.calls} API calls${usage != null ? ` · Meta usage ${Math.round(usage)}%` : ''}`;
+
+async function waitOut(ms, st, label){
+  const until = Date.now() + ms;
+  progress({status:'waiting', until, msg: label});
+  let lastSave = 0;
+  while (Date.now() < until){
+    $('count').textContent = `${label} Resuming in ${fmtWait(until - Date.now())} (creator ${st.next + 1} of ${st.jobs.length}). Keep this tab open.`;
+    if (Date.now() - lastSave > 5000){ progress({}); lastSave = Date.now(); }
+    await sleep(Math.min(1000, until - Date.now()));
+  }
+  progress({status:'running', until: 0, msg: ''});
+}
+
+/* one creator, with retries and waits; returns {creator} | {skip} | {fatal} | {pause} */
+async function fetchCreator(user, st, set){
+  let retried = false, waits = 0;
+  for (;;){
+    const r = await fetchOnce(user, st);
+    if (r.creator) return r;
+    const k = classify(r.error);
+    if (k.kind === 'retry' && !retried){ retried = true; set('run', `${k.msg}, trying again…`); await sleep(5000); continue; }
+    if (k.kind === 'retry' || k.kind === 'skip') return {skip: k.msg};
+    if (k.kind === 'fatal') return {fatal: k.msg};
+    const mins = k.eta > 0 ? k.eta : BACKOFF[waits];
+    if (waits >= BACKOFF.length || mins > MAX_WAIT_MIN) return {pause: mins};
+    waits++;
+    set('wait', `Meta asked us to slow down, waiting ${mins} min`);
+    await waitOut(mins * 60000, st, 'Meta asked us to slow down.');
+    set('run', 'fetching again…');
+  }
+}
+
+function saveJob(st){
+  const {token, ...keep} = st;   // the token is never saved
+  try { localStorage.setItem(JOB, JSON.stringify(keep)); return true; } catch(e){}
+  try { localStorage.setItem(JOB, JSON.stringify({...keep, creators: keep.creators.map(slim), featured: keep.featured.map(slim)})); return true; } catch(e){ return false; }
+}
+const loadJob = () => { try { return JSON.parse(localStorage.getItem(JOB)); } catch(e){ return null; } };
+
+let running = false;
+async function run(st, tab){
+  running = true;
+  $('go').disabled = $('demo').disabled = $('resumeBtn').disabled = true;
+  $('resume').hidden = true; $('saved').hidden = true; $('err').textContent = ''; $('warn').textContent = '';
+  $('log').innerHTML = '';
+  st.log.forEach(l => logLine(l.u, l.state, l.text));
+  prog = {job: st.job, title: st.title, total: st.jobs.length, done: st.next, calls: st.calls, status: 'running', log: st.log};
+  progress();
+  let stopped = null, saveWarned = false;
+  while (st.next < st.jobs.length){
+    const {username: u, plan} = st.jobs[st.next], label = plan ? `${u} (${plan})` : u;
+    const entry = {u: label, state: 'run', text: 'fetching…'};
+    st.log.push(entry);
+    const ui = logLine(label);
+    const set = (state, text) => { ui(state, text); Object.assign(entry, {state, text}); progress({log: st.log}); };
+    $('count').textContent = `Fetching ${st.next + 1} of ${st.jobs.length} · ${countLine(st)}`;
+    progress({done: st.next, calls: st.calls});
+    const r = await fetchCreator(u, st, set);
+    if (r.creator){
+      if (plan) st.featured.push({...r.creator, plan}); else st.creators.push(r.creator);
+      set(plan ? 'feat' : 'ok', `${(r.creator.followers_count || 0).toLocaleString()} followers · ${r.creator.media.length} posts${plan ? ' · featured ' + plan : ''}`);
+    }
+    else if (r.skip){ st.failed.push({username: u, reason: r.skip}); set('bad', r.skip); }
+    else {
+      st.log.pop(); ui('bad', r.fatal ? 'stopped: token' : 'paused');
+      stopped = r.fatal ? {msg: r.fatal} : {msg: `Meta asks us to wait about ${Math.round(r.pause)} minutes. Progress is saved: press Resume after ${new Date(Date.now() + r.pause * 60000).toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})}.`};
+      break;
+    }
+    st.next++;
+    if (!saveJob(st) && !saveWarned){ saveWarned = true; $('warn').textContent = 'Browser storage is full, so Resume won\'t be available for this run if it stops.'; }
+    progress({done: st.next, calls: st.calls, log: st.log});
+    if (st.next < st.jobs.length) await sleep(gapFor(usage));
+  }
+  running = false;
+  $('go').disabled = $('demo').disabled = $('resumeBtn').disabled = false;
+  $('count').textContent = countLine(st);
+
+  if (stopped){
+    saveJob(st);
+    progress({status: 'paused', msg: stopped.msg});
+    $('err').textContent = stopped.msg;
+    showResume();
+    return;
+  }
+  if (!st.creators.length){
+    localStorage.removeItem(JOB);
+    progress({status: 'error', msg: 'None of the creators could be fetched, so there is no page to show. Check the usernames in the builder.'});
+    $('err').textContent = 'None of the creators could be fetched. Check the usernames.';
+    return;
+  }
+  localStorage.removeItem(JOB);   // free the space before saving the finished list
+  const saved = save({title: st.title, jobId: st.job, fetchedAt: new Date().toISOString(), postsPerCreator: st.n, demo: false, creators: st.creators, featured: st.featured, failed: st.failed});
+  if (!saved){ progress({status: 'error', msg: $('err').textContent}); return; }
+  progress({status: 'done'});
+  const tn = titleNum(st.title), n = st.creators.length;
+  if (tn && tn !== n) $('warn').textContent = `Your title says ${tn}, but ${n} creator${n > 1 ? 's were' : ' was'} fetched${st.failed.length ? ` (${st.failed.length} skipped)` : ''}. Edit the title or add creators, then create the page again.`;
+  if (tab === null) $('warn').textContent += ' Your browser blocked the new tab: use "Open the list page" below.';
+}
+
+/* an unfinished run (paused, token expired, or the tab was closed) can be resumed */
+function showResume(){
+  const j = loadJob();
+  if (!j || running){ $('resume').hidden = true; return; }
+  $('resumeInfo').innerHTML = `Unfinished: <b></b> · ${j.next} of ${j.jobs.length} done, ${j.creators.length + j.featured.length} fetched. Resume continues with creator ${j.next + 1}${$('token').value.trim() ? '' : ' (paste your token first)'}.`;
+  $('resumeInfo').querySelector('b').textContent = j.title;
+  $('resume').hidden = false;
+}
+$('token').addEventListener('input', showResume);
+$('resumeBtn').onclick = () => {
+  const j = loadJob(); if (!j) return showResume();
+  const token = $('token').value.replace(/[^\x20-\x7E]/g, '').trim();
+  if (!token.startsWith('EAA')) return $('err').textContent = 'Paste a Meta access token to resume. It starts with "EAA".';
+  const tab = window.open(`list.html?build=${j.job}`, '_blank');
+  run({...j, token}, tab);
+};
+$('discardBtn').onclick = () => { localStorage.removeItem(JOB); $('resume').hidden = true; $('err').textContent = ''; };
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  if (running) return;
+  $('err').textContent = ''; $('warn').textContent = '';
+  const token = $('token').value.replace(/[^\x20-\x7E]/g,'').trim();
+  const igid = $('igid').value.trim(), title = $('name').value.trim(), n = +$('posts').value;
+  const {list: feat, editorial: users} = featured();
+  if (!token.startsWith('EAA')) return $('err').textContent = 'Paste a Meta access token. It starts with "EAA".';
+  if (!/^\d+$/.test(igid)) return $('err').textContent = 'Enter your Instagram business account ID (numbers only).';
+  if (!title) return $('err').textContent = 'Write the page title, for example "Top 20 Sports Influencers on Instagram in 2026".';
+  if (!users.length) return $('err').textContent = 'Add at least one username.';
+  const st = {job: String(Date.now()), title, igid, n, token, jobs: [...users.map(u => ({username:u, plan:null})), ...feat],
+              next: 0, creators: [], featured: [], failed: [], calls: 0, log: []};
+  saveJob(st);
+  prog = {job: st.job, title, total: st.jobs.length, done: 0, calls: 0, status: 'running', log: []}; progress();
+  /* open the tab now, while this is still a click: browsers block tabs opened later */
+  const tab = window.open(`list.html?build=${st.job}`, '_blank');
+  run(st, tab);
+});
+
+/* Browser storage holds ~5 MB. If 100 posts × many creators is too much,
+   keep captions only on posts that could be brand collabs (all the page needs). */
+/* The last processed list stays in this browser, so the list page can open it without fetching again. */
+function showSaved(){
+  let d = null; try { d = JSON.parse(localStorage.getItem(STORE)); } catch(e){}
+  if (!d || !d.creators || !d.creators.length) return;
+  const when = new Date(d.fetchedAt);
+  $('savedInfo').innerHTML = `Ready: <b>${String(d.title || d.listName || '').replace(/[<>&]/g, '')}</b> · ${d.creators.length} creators${d.featured && d.featured.length ? ` + ${d.featured.length} featured` : ''} · ${when.toLocaleString()}${d.demo ? ' · demo data' : ''}<br>Pick the view and save it as HTML from the black bar on the page.`;
+  $('saved').hidden = false;
+}
+function save(obj){
+  try { localStorage.setItem(STORE, JSON.stringify(obj)); showSaved(); return true; } catch(e){}
+  try { localStorage.setItem(STORE, JSON.stringify({...obj, creators: obj.creators.map(slim), featured: (obj.featured||[]).map(slim)})); showSaved(); return true; }
+  catch(e){ $('err').textContent = 'Too much data for browser storage. Use fewer creators or 50 posts, and open the files through a local server.'; return false; }
+}
+showSaved();
+showResume();
+
+/* Demo: the list page builds its own sample creators (fictional, numbers made up), using your title if you wrote one. */
+$('demo').onclick = () => {
+  const t = $('name').value.trim();
+  window.open('list.html?demo=preview' + (t ? '&title=' + encodeURIComponent(t) : ''), '_blank');
+  setTimeout(showSaved, 1500);
+};
+</script>
+</body>
+</html>
